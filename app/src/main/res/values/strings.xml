@@ -1,0 +1,425 @@
+<resources>
+    <string name="app_name">P Speed</string>
+    <string name="app_tagline">Calm, accurate network speed &amp; latency</string>
+
+    <!-- Navigation -->
+    <string name="nav_speed">Speed</string>
+    <string name="nav_latency">Latency</string>
+    <string name="nav_history">History</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_get_started">Get Started</string>
+    <string name="onboarding_page1_title">Real Speed, Measured Live</string>
+    <string name="onboarding_page1_desc">Test your Wi-Fi, 4G, and 5G download, upload, ping, and jitter using multi-connection Cloudflare servers with M-Lab NDT7 fallback.</string>
+    <string name="onboarding_page2_title">Apps &amp; Games Latency</string>
+    <string name="onboarding_page2_desc">Check HTTPS response times for your favorite apps and Android games, spot local issues, and jump straight to outage reports.</string>
+    <string name="onboarding_page3_title">Private On-Device History</string>
+    <string name="onboarding_page3_desc">Every test stays safely on your phone. Filter by network, export to CSV or text, and only share location when you choose to.</string>
+
+    <!-- Speed Screen -->
+    <string name="speed_screen_title">Speed Test</string>
+    <string name="speed_start">Start</string>
+    <string name="speed_cancel">Cancel</string>
+    <string name="speed_retry">Test Again</string>
+    <string name="speed_phase_idle">Ready to test</string>
+    <string name="speed_phase_connecting">Connecting…</string>
+    <string name="speed_phase_ping">Measuring ping &amp; jitter…</string>
+    <string name="speed_phase_download">Testing download…</string>
+    <string name="speed_phase_upload">Testing upload…</string>
+    <string name="speed_phase_done">Test complete</string>
+    <string name="speed_phase_cancelled">Test cancelled</string>
+    <string name="speed_phase_error">Could not complete test</string>
+
+    <string name="metric_download">Download</string>
+    <string name="metric_upload">Upload</string>
+    <string name="metric_ping">Ping</string>
+    <string name="metric_jitter">Jitter</string>
+    <string name="unit_mbps">Mbps</string>
+    <string name="unit_mbs">MB/s</string>
+    <string name="unit_ms">ms</string>
+    <string name="unit_dbm">%1$d dBm</string>
+    <string name="value_placeholder">--</string>
+
+    <string name="network_wifi">Wi-Fi</string>
+    <string name="network_5g">5G</string>
+    <string name="network_4g">4G</string>
+    <string name="network_3g">3G</string>
+    <string name="network_mobile">Mobile</string>
+    <string name="network_ethernet">Ethernet</string>
+    <string name="network_offline">Offline</string>
+    <string name="network_unknown_operator">Unknown network</string>
+    <string name="network_wifi_hidden_ssid">Wi-Fi (tap to reveal name)</string>
+    <string name="signal_excellent">Excellent</string>
+    <string name="signal_good">Good</string>
+    <string name="signal_fair">Fair</string>
+    <string name="signal_weak">Weak</string>
+    <string name="signal_unavailable">Signal N/A</string>
+
+    <string name="chart_live_title">Live Throughput</string>
+    <string name="chart_waiting_samples">Throughput graph will appear during the test</string>
+    <string name="provider_cloudflare">Cloudflare</string>
+    <string name="provider_mlab">M-Lab NDT7</string>
+    <string name="provider_label">Server: %1$s</string>
+
+    <!-- Dialogs on Speed Screen -->
+    <string name="mobile_data_warning_title">Mobile Data Warning</string>
+    <string name="mobile_data_warning_message">You are currently on mobile data (%1$s). Running a speed test can transfer 30 MB to 150 MB of data depending on your connection speed. Do you want to continue?</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_cancel">Cancel</string>
+
+    <string name="mlab_fallback_title">Switch to M-Lab NDT7?</string>
+    <string name="mlab_fallback_message">The Cloudflare speed server could not be reached (%1$s). You can fall back to M-Lab NDT7 instead.\n\nPrivacy notice: M-Lab publishes all test results openly for internet research, including your public IP address.</string>
+    <string name="mlab_fallback_accept">Use M-Lab NDT7</string>
+
+    <string name="error_no_internet">No active internet connection detected. Check Wi-Fi or mobile data and try again.</string>
+    <string name="error_network_changed">Your network connection changed during the test. Please run the test again.</string>
+    <string name="error_timeout">The server timed out. Please check your connection and try again.</string>
+    <string name="error_generic">Unable to complete the test: %1$s</string>
+
+    <!-- Permissions -->
+    <string name="perm_wifi_ssid_title">Show Wi-Fi Network Name</string>
+    <string name="perm_wifi_ssid_rationale">Android requires Location permission to read the name (SSID) of your connected Wi-Fi network. P Speed never sends this information to any server, and works normally if you decline.</string>
+    <string name="perm_location_history_title">Save GPS Location</string>
+    <string name="perm_location_history_rationale">Allow Location permission to attach GPS coordinates to your saved speed test history on this device. You can turn this off anytime, and P Speed works fully without it.</string>
+    <string name="perm_phone_state_title">Detect 4G / 5G Network Details</string>
+    <string name="perm_phone_state_rationale">Allow Phone State permission so P Speed can distinguish between 4G and 5G and read mobile signal strength accurately. Speed testing works normally if you decline.</string>
+    <string name="action_allow">Allow</string>
+    <string name="action_not_now">Not Now</string>
+
+    <!-- Latency Screen -->
+    <string name="latency_screen_title">Latency &amp; Status</string>
+    <string name="latency_test_all">Test All</string>
+    <string name="latency_testing">Testing…</string>
+    <string name="latency_stop">Stop</string>
+    <string name="latency_add_platform">Add Platform</string>
+    <string name="latency_group_apps">Apps</string>
+    <string name="latency_group_games">Android Games</string>
+    <string name="latency_games_estimate_note">Game latencies measure HTTPS handshake time to official servers and are estimates of real in-game ping.</string>
+    <string name="latency_estimate_badge">Estimate</string>
+    <string name="latency_samples_info">%1$d samples avg</string>
+    <string name="latency_status_good">Good</string>
+    <string name="latency_status_fair">Fair</string>
+    <string name="latency_status_poor">Poor</string>
+    <string name="latency_status_unreachable">Unreachable from your connection</string>
+    <string name="latency_status_idle">Not tested</string>
+    <string name="latency_all_down_title">Your internet seems down</string>
+    <string name="latency_all_down_desc">None of the tested platforms responded. Check your router, Wi-Fi, or mobile signal.</string>
+    <string name="latency_partial_down_title">Some services are unreachable from your connection</string>
+    <string name="latency_partial_down_desc">Other platforms responded normally, so this may be a local route, DNS, or service issue rather than a global outage.</string>
+    <string name="latency_all_ok_title">Connection looks healthy</string>
+    <string name="latency_all_ok_desc">All %1$d tested platforms responded normally from your connection.</string>
+    <string name="latency_check_outage">Check outage reports</string>
+    <string name="latency_retest_one">Test</string>
+    <string name="latency_remove">Remove</string>
+    <string name="latency_reset_defaults">Reset Defaults</string>
+    <string name="latency_add_dialog_title">Add Platform</string>
+    <string name="latency_add_name_label">Platform name</string>
+    <string name="latency_add_name_hint">e.g. Discord or Genshin Impact</string>
+    <string name="latency_add_url_label">Website or host</string>
+    <string name="latency_add_url_hint">e.g. discord.com</string>
+    <string name="latency_add_group_label">Category</string>
+    <string name="latency_add_invalid">Please enter a valid name and domain.</string>
+    <string name="action_add">Add</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_close">Close</string>
+
+    <!-- History Screen -->
+    <string name="history_screen_title">Test History</string>
+    <string name="history_filter_all">All</string>
+    <string name="history_filter_other">Other</string>
+    <string name="history_empty_title">No speed tests yet</string>
+    <string name="history_empty_desc">Run your first speed test to start building a private log of your Wi-Fi, 4G, and 5G performance.</string>
+    <string name="history_empty_filter_title">No matching results</string>
+    <string name="history_empty_filter_desc">Try choosing another network filter or run a test on this network type.</string>
+    <string name="history_go_to_speed">Run Speed Test</string>
+    <string name="history_stat_tests">Tests</string>
+    <string name="history_stat_best_dl">Best DL</string>
+    <string name="history_stat_avg_ping">Avg Ping</string>
+    <string name="history_export_text">Share Text</string>
+    <string name="history_export_csv">Export CSV</string>
+    <string name="history_detail_title">Test Details</string>
+    <string name="history_detail_date">Date &amp; Time</string>
+    <string name="history_detail_network">Network Type</string>
+    <string name="history_detail_operator">Operator / Wi-Fi</string>
+    <string name="history_detail_signal">Signal Strength</string>
+    <string name="history_detail_server">Test Server</string>
+    <string name="history_detail_location">GPS Location</string>
+    <string name="history_location_not_saved">Not saved</string>
+    <string name="history_delete_confirm_title">Delete test result?</string>
+    <string name="history_delete_confirm_message">This result will be permanently removed from your device.</string>
+    <string name="history_share_chooser">Share P Speed Result</string>
+    <string name="history_share_csv_chooser">Share P Speed CSV</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_screen_title">Settings</string>
+    <string name="settings_section_appearance">Appearance &amp; Display</string>
+    <string name="settings_section_appearance_sub">Theme, text size, and motion</string>
+    <string name="settings_section_language">Language &amp; Units</string>
+    <string name="settings_section_language_sub">English / Arabic and speed units</string>
+    <string name="settings_section_privacy">Privacy &amp; Data</string>
+    <string name="settings_section_privacy_sub">GPS location and saved history</string>
+    <string name="settings_section_about">About P Speed</string>
+    <string name="settings_section_about_sub">Creator, version, and release notes</string>
+
+    <string name="settings_theme_label">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+
+    <string name="settings_language_label">App Language</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_language_ar">العربية</string>
+
+    <string name="settings_text_size_label">Text Size</string>
+    <string name="settings_text_small">Small</string>
+    <string name="settings_text_default">Default</string>
+    <string name="settings_text_large">Large</string>
+
+    <string name="settings_units_label">Speed Units</string>
+    <string name="settings_reduce_animations">Reduce Animations</string>
+    <string name="settings_reduce_animations_desc">Use calmer, minimal transitions and static indicators</string>
+
+    <string name="settings_save_location">Save GPS Location</string>
+    <string name="settings_save_location_desc">Attach device coordinates to saved test history</string>
+    <string name="settings_clear_history">Clear All History</string>
+    <string name="settings_clear_history_desc">Remove %1$d saved speed tests from this phone</string>
+    <string name="settings_clear_history_confirm_title">Clear all history?</string>
+    <string name="settings_clear_history_confirm_message">This will permanently erase all saved speed tests on your device.</string>
+    <string name="settings_history_cleared">History cleared</string>
+    <string name="settings_replay_onboarding">View Intro Guide</string>
+
+    <string name="about_creator">Created by Patrick Nabil</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_release_notes_title">Release Notes</string>
+    <string name="about_release_notes_body">v26.06.26.0 — Complete Release\n• Multi-connection Cloudflare speed testing with opt-in M-Lab NDT7 fallback, live chart, ping, and jitter\n• Apps &amp; Android Games HTTPS latency checker with Downdetector outage links\n• Video Streaming Test (480p–4K) using Media3 ExoPlayer with quality recommendations\n• Share Wi-Fi by QR with AES-256 on-device encryption, CameraX scanning, and gallery fallback\n• Connected Devices Wi-Fi scanner using ping, TCP, mDNS, and SSDP with unknown device highlights\n• OpenStreetMap Coverage Map with battery-friendly foreground 4G / 5G NSA recording, Points &amp; Grid views, filters, and anonymized export/import\n• Private on-device History with filtering and Text/CSV sharing\n• Full English &amp; Arabic RTL support with Light &amp; Dark themes</string>
+
+    <!-- Navigation (Phase 2) -->
+    <string name="nav_tools">Tools</string>
+
+    <!-- Tools Hub -->
+    <string name="tools_screen_title">Network Tools</string>
+    <string name="tools_screen_subtitle">Streaming, Wi-Fi QR, LAN devices &amp; coverage map</string>
+    <string name="tool_video_title">Video Streaming Test</string>
+    <string name="tool_video_desc">Test real HLS/DASH playback from 480p to 4K using ExoPlayer and see which quality streams smoothly.</string>
+    <string name="tool_wifi_qr_title">Share Wi-Fi by QR</string>
+    <string name="tool_wifi_qr_desc">Generate encrypted local Wi-Fi QR codes or scan a friend’s QR with CameraX or from your gallery.</string>
+    <string name="tool_devices_title">Connected Devices</string>
+    <string name="tool_devices_desc">Scan your Wi-Fi subnet using ping, TCP, mDNS, and SSDP to inspect nearby devices and highlight unknown ones.</string>
+    <string name="tool_coverage_title">Coverage Map</string>
+    <string name="tool_coverage_desc">Record 4G &amp; 5G signal strength on OpenStreetMap, inspect your speed test pins, and share anonymized files with friends.</string>
+    <string name="tools_open_tool">Open</string>
+    <string name="cd_back">Navigate back</string>
+
+    <!-- Tool 1: Video Streaming Test -->
+    <string name="video_test_title">Video Streaming Test</string>
+    <string name="video_test_subtitle">Adaptive HLS &amp; DASH playback up to 4K</string>
+    <string name="video_start_test">Start Video Test</string>
+    <string name="video_stop_test">Stop Test</string>
+    <string name="video_retest">Run Again</string>
+    <string name="video_phase_idle">Ready to test adaptive streaming</string>
+    <string name="video_phase_checking_links">Checking public test streams…</string>
+    <string name="video_phase_loading">Loading stream &amp; measuring start-up…</string>
+    <string name="video_phase_playing">Streaming live sample…</string>
+    <string name="video_phase_done">Streaming test complete</string>
+    <string name="video_phase_error">Could not complete video test</string>
+    <string name="video_stream_links_title">Public Test Streams</string>
+    <string name="video_link_ok">Reachable</string>
+    <string name="video_link_checking">Checking…</string>
+    <string name="video_link_failed">Unavailable</string>
+    <string name="video_link_idle">Not checked</string>
+    <string name="video_active_stream">Playing: %1$s</string>
+    <string name="video_metric_startup">Start-up Time</string>
+    <string name="video_metric_buffering">Buffering</string>
+    <string name="video_metric_bitrate">Avg Bitrate</string>
+    <string name="video_metric_resolution">Peak Resolution</string>
+    <string name="video_metric_dropped">Dropped Frames</string>
+    <string name="video_buffering_value">%1$d× (%2$.1fs)</string>
+    <string name="video_recommended_title">Recommended Quality</string>
+    <string name="video_recommended_desc">Based on your measured bitrate, resolution reached, start-up time, rebuffers, and dropped frames.</string>
+    <string name="video_quality_ratings_title">Quality Ratings</string>
+    <string name="video_rating_smooth">Smooth</string>
+    <string name="video_rating_fair">Fair</string>
+    <string name="video_rating_poor">Poor</string>
+    <string name="video_mobile_warning_title">Mobile Data Warning</string>
+    <string name="video_mobile_warning_message">You are on mobile data (%1$s). Streaming HD/4K test video can use 20 MB to 80 MB of data. Continue?</string>
+    <string name="video_error_no_stream">No public test streams responded. Please check your internet connection and try again.</string>
+    <string name="video_error_playback">Playback failed: %1$s</string>
+    <string name="video_saved_to_history">Saved to History</string>
+
+    <!-- Tool 2: Share Wi-Fi by QR -->
+    <string name="wifi_qr_title">Share Wi-Fi by QR</string>
+    <string name="wifi_qr_subtitle">Standard WIFI: QR codes, encrypted on device</string>
+    <string name="wifi_qr_tab_generate">Create QR</string>
+    <string name="wifi_qr_tab_scan">Scan QR</string>
+    <string name="wifi_qr_android_note">Android does not let apps read saved Wi-Fi passwords. Enter the password once to create a QR code or save it encrypted on this phone only.</string>
+    <string name="wifi_qr_ssid_label">Network Name (SSID)</string>
+    <string name="wifi_qr_ssid_hint">e.g. Home_5G</string>
+    <string name="wifi_qr_prefill_button">Use Current Wi-Fi</string>
+    <string name="wifi_qr_password_label">Password</string>
+    <string name="wifi_qr_password_hint">Enter Wi-Fi password</string>
+    <string name="wifi_qr_security_label">Security</string>
+    <string name="wifi_qr_sec_wpa">WPA / WPA2</string>
+    <string name="wifi_qr_sec_wpa3">WPA3</string>
+    <string name="wifi_qr_sec_wep">WEP</string>
+    <string name="wifi_qr_sec_open">Open</string>
+    <string name="wifi_qr_hidden_network">Hidden network</string>
+    <string name="wifi_qr_generate_button">Generate QR</string>
+    <string name="wifi_qr_save_button">Save Encrypted</string>
+    <string name="wifi_qr_share_image">Share QR Image</string>
+    <string name="wifi_qr_saved_title">Saved on This Phone</string>
+    <string name="wifi_qr_saved_badge">AES-256 Encrypted</string>
+    <string name="wifi_qr_saved_empty">No saved networks yet. Saved networks stay encrypted on this device and are never backed up to the cloud.</string>
+    <string name="wifi_qr_saved_toast">Network saved encrypted on this phone</string>
+    <string name="wifi_qr_validation_ssid">Please enter a network name (SSID).</string>
+    <string name="wifi_qr_validation_pass">Please enter a password for this security type.</string>
+    <string name="wifi_qr_delete_title">Delete saved network?</string>
+    <string name="wifi_qr_delete_message">Remove %1$s from this device?</string>
+
+    <string name="wifi_scan_start_camera">Start Camera Scanner</string>
+    <string name="wifi_scan_from_gallery">Scan from Gallery</string>
+    <string name="wifi_scan_hint">Point your camera at a Wi-Fi QR code, or pick an image from your gallery.</string>
+    <string name="wifi_scan_camera_denied">Camera permission was declined. You can still scan any Wi-Fi QR code from a gallery image below.</string>
+    <string name="wifi_scan_perm_title">Camera Permission for QR Scan</string>
+    <string name="wifi_scan_perm_rationale">P Speed uses your camera only while scanning a Wi-Fi QR code. If you prefer not to allow camera access, you can scan a QR code from a gallery image instead.</string>
+    <string name="wifi_scan_not_wifi_qr">That QR code does not contain Wi-Fi network credentials.</string>
+    <string name="wifi_scan_no_qr_found">No QR code was detected in the selected image.</string>
+    <string name="wifi_join_dialog_title">Join Wi-Fi Network?</string>
+    <string name="wifi_join_dialog_message">Network: %1$s\nSecurity: %2$s\n\nOpen Android’s Wi-Fi prompt to add and join this network?</string>
+    <string name="wifi_join_confirm">Join Network</string>
+    <string name="wifi_join_added">Network added via Android Wi-Fi settings.</string>
+    <string name="wifi_join_already_exists">This network is already saved on your phone.</string>
+    <string name="wifi_join_failed">Could not add this Wi-Fi configuration on your device.</string>
+    <string name="wifi_join_android10_sent">Wi-Fi suggestion sent for %1$s. Password copied so you can connect in Wi-Fi settings if needed.</string>
+    <string name="cd_qr_code">Generated Wi-Fi QR code</string>
+    <string name="cd_toggle_password">Toggle password visibility</string>
+
+    <!-- History Video Tab -->
+    <string name="history_type_speed">Speed Tests</string>
+    <string name="history_type_video">Video Tests</string>
+    <string name="history_video_empty_title">No video streaming tests yet</string>
+    <string name="history_video_empty_desc">Run a Video Streaming Test in the Tools tab to log start-up time, bitrate, resolution, and recommended quality.</string>
+    <string name="history_go_to_video">Run Video Test</string>
+    <string name="history_video_detail_title">Video Test Details</string>
+    <string name="history_video_stream">Test Stream</string>
+
+    <!-- Tool 3: Connected Devices -->
+    <string name="devices_screen_title">Connected Devices</string>
+    <string name="devices_screen_subtitle">Wi-Fi subnet scanner via ping, TCP, mDNS &amp; SSDP</string>
+    <string name="devices_wifi_only_title">Wi-Fi Connection Required</string>
+    <string name="devices_wifi_only_desc_mobile">You are currently on mobile data (%1$s). Connected Devices scans your local Wi-Fi subnet and only works while connected to Wi-Fi.</string>
+    <string name="devices_wifi_only_desc_offline">You are currently offline. Connect to a Wi-Fi network to scan devices on your local network.</string>
+    <string name="devices_perm_local_net_title">Local Network Permission</string>
+    <string name="devices_perm_local_net_rationale">Android requires Local Network permission to discover devices on your Wi-Fi subnet using ping, TCP probes, mDNS, and SSDP. P Speed keeps all results privately on your phone.</string>
+    <string name="devices_perm_denied_title">Local Network Access Needed</string>
+    <string name="devices_perm_denied_desc">Local network permission was declined, so P Speed cannot probe devices on your Wi-Fi subnet. You can allow it anytime to run a scan.</string>
+    <string name="devices_perm_request_again">Allow Local Network</string>
+    <string name="devices_scan_button">Scan Network</string>
+    <string name="devices_rescan_button">Rescan</string>
+    <string name="devices_cancel_button">Cancel</string>
+    <string name="devices_scanning_progress">Scanning subnet… %1$d / %2$d IPs</string>
+    <string name="devices_scanning_discovery">Listening for mDNS &amp; SSDP services…</string>
+    <string name="devices_scan_complete">Scan complete • %1$d devices found</string>
+    <string name="devices_scan_cancelled">Scan cancelled • %1$d devices found so far</string>
+    <string name="devices_scan_idle">Tap Scan Network to inspect devices on your Wi-Fi.</string>
+    <string name="devices_scan_error">Could not read local Wi-Fi subnet details. Make sure Wi-Fi is connected and try again.</string>
+    <string name="devices_subnet_label">Subnet %1$s</string>
+    <string name="devices_unknown_summary">%1$d unknown</string>
+    <string name="devices_all_known_summary">All known</string>
+    <string name="devices_disclaimer_sleeping">Sleeping, battery-saving, or firewall-protected devices may not respond to scans. Android hides hardware MAC addresses from apps.</string>
+    <string name="devices_badge_this_phone">This Phone</string>
+    <string name="devices_badge_router">Router</string>
+    <string name="devices_badge_known">Known</string>
+    <string name="devices_badge_unknown">Unknown</string>
+    <string name="devices_response_ms">%1$d ms</string>
+    <string name="devices_response_local">Local</string>
+    <string name="devices_type_router">Router / Gateway</string>
+    <string name="devices_type_phone">Phone / Tablet</string>
+    <string name="devices_type_computer">Computer / Laptop</string>
+    <string name="devices_type_tv">TV / Media Streamer</string>
+    <string name="devices_type_printer">Printer</string>
+    <string name="devices_type_smart_home">Smart Home / IoT</string>
+    <string name="devices_type_console">Game Console</string>
+    <string name="devices_type_unknown">Network Device</string>
+    <string name="devices_unnamed_device">Unnamed Device</string>
+    <string name="devices_edit_dialog_title">Edit Device</string>
+    <string name="devices_edit_name_label">Custom name</string>
+    <string name="devices_edit_name_hint">e.g. Living Room TV or Mom’s Phone</string>
+    <string name="devices_edit_known_label">Mark as known device</string>
+    <string name="devices_edit_known_desc">Known devices stay calm in the list; unknown devices are highlighted.</string>
+    <string name="devices_edit_detected_name">Detected: %1$s</string>
+    <string name="action_save">Save</string>
+    <string name="cd_edit_device">Edit device name and known status</string>
+
+    <!-- Tool 4: Coverage Map -->
+    <string name="coverage_screen_title">Coverage Map</string>
+    <string name="coverage_screen_subtitle">Your own signal readings on OpenStreetMap</string>
+    <string name="coverage_disclaimer">This map shows only places measured by you and imported files — not official carrier coverage.</string>
+    <string name="coverage_osm_attribution">© OpenStreetMap contributors</string>
+    <string name="coverage_start_recording">Start Recording</string>
+    <string name="coverage_stop_recording">Stop Recording</string>
+    <string name="coverage_recording_live">Recording live • %1$d readings</string>
+    <string name="coverage_recording_hint">Battery-friendly mode records when you move (~15 m) or every few seconds until you tap Stop.</string>
+    <string name="coverage_mode_points">Points</string>
+    <string name="coverage_mode_grid">Grid Squares</string>
+    <string name="coverage_legend_strong">Strong</string>
+    <string name="coverage_legend_medium">Medium</string>
+    <string name="coverage_legend_weak">Weak</string>
+    <string name="coverage_filter_network">Network</string>
+    <string name="coverage_filter_operator">Operator</string>
+    <string name="coverage_filter_date">Date</string>
+    <string name="coverage_filter_all">All</string>
+    <string name="coverage_filter_5g">5G</string>
+    <string name="coverage_filter_5g_nsa">5G NSA</string>
+    <string name="coverage_filter_4g">4G</string>
+    <string name="coverage_filter_3g">3G</string>
+    <string name="coverage_filter_wifi">Wi-Fi</string>
+    <string name="coverage_filter_date_all">All time</string>
+    <string name="coverage_filter_date_today">Today</string>
+    <string name="coverage_filter_date_7d">Last 7 days</string>
+    <string name="coverage_filter_date_30d">Last 30 days</string>
+    <string name="coverage_include_speed_tests">Include Speed Tests</string>
+    <string name="coverage_points_count">%1$d readings shown</string>
+    <string name="coverage_cells_count">%1$d grid squares (%2$d readings)</string>
+    <string name="coverage_empty_hint">No readings match your filters yet. Tap Start Recording while walking or driving, run a speed test with GPS enabled, or import a friend’s file.</string>
+    <string name="coverage_export_button">Export</string>
+    <string name="coverage_import_button">Import</string>
+    <string name="coverage_export_privacy_note">Exports remove personal names and Wi-Fi details automatically.</string>
+    <string name="coverage_export_success">Exported %1$d anonymized cellular readings.</string>
+    <string name="coverage_export_empty">No cellular readings available to export (Wi-Fi entries are excluded for privacy).</string>
+    <string name="coverage_export_failed">Could not export coverage file.</string>
+    <string name="coverage_import_success">Imported %1$d new readings (%2$d duplicates skipped).</string>
+    <string name="coverage_import_none">No new readings found (%1$d duplicates skipped).</string>
+    <string name="coverage_import_failed">Could not read that coverage file. Make sure it is a P Speed coverage export.</string>
+    <string name="coverage_source_speed_test">Speed Test</string>
+    <string name="coverage_source_recorded">Recorded</string>
+    <string name="coverage_source_imported">Imported</string>
+    <string name="coverage_cell_detail_title">Grid Area (%1$d readings)</string>
+    <string name="coverage_cell_avg_signal">Avg Signal: %1$s</string>
+    <string name="coverage_net_5g_nsa">5G NSA</string>
+    <string name="coverage_perm_location_title">Location &amp; Signal Permissions</string>
+    <string name="coverage_perm_location_rationale">Coverage recording needs Location permission to place signal readings on the map, Phone State permission to detect 4G / 5G NSA accurately, and Notification permission to display the active recording status with a Stop button.</string>
+    <string name="coverage_perm_location_denied">Location permission is required to record coverage readings. You can still view existing readings or import files from friends.</string>
+    <string name="coverage_notif_channel_name">Coverage Recording</string>
+    <string name="coverage_notif_channel_desc">Shows when P Speed is actively recording signal coverage readings</string>
+    <string name="coverage_notif_title">Recording signal coverage</string>
+    <string name="coverage_notif_body">%1$d readings • %2$s (%3$s)</string>
+    <string name="coverage_notif_body_waiting">Waiting for GPS fix… %1$d readings</string>
+    <string name="coverage_notif_stop">Stop</string>
+    <string name="cd_center_map">Center map on readings or current location</string>
+    <string name="cd_toggle_filters">Toggle coverage filters</string>
+
+    <!-- Accessibility Content Descriptions -->
+    <string name="cd_app_logo">P Speed logo</string>
+    <string name="cd_speed_gauge">Animated speed gauge showing %1$s</string>
+    <string name="cd_signal_strength">Signal strength indicator</string>
+    <string name="cd_expand_section">Expand or collapse section</string>
+    <string name="cd_delete_item">Delete item</string>
+    <string name="cd_share_item">Share item</string>
+    <string name="cd_outage_link">Open outage reports</string>
+    <string name="cd_refresh_network">Refresh network details</string>
+    <string name="cd_onboarding_art">Onboarding illustration</string>
+    <string name="cd_empty_history">Empty history illustration</string>
+</resources>

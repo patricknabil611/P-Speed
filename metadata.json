@@ -1,0 +1,6 @@
+{
+  "name": "P Speed",
+  "description": "Measure Wi-Fi, 4G, and 5G speeds, check app and game latency, and track local test history in English and Arabic.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

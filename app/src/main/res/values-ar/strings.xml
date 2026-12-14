@@ -1,0 +1,425 @@
+<resources>
+    <string name="app_name">P Speed</string>
+    <string name="app_tagline">قياس دقيق وهادئ لسرعة الشبكة والاستجابة</string>
+
+    <!-- Navigation -->
+    <string name="nav_speed">السرعة</string>
+    <string name="nav_latency">الاستجابة</string>
+    <string name="nav_history">السجل</string>
+    <string name="nav_settings">الإعدادات</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">تخطي</string>
+    <string name="onboarding_next">التالي</string>
+    <string name="onboarding_get_started">ابدأ الآن</string>
+    <string name="onboarding_page1_title">سرعة حقيقية بقياس مباشر</string>
+    <string name="onboarding_page1_desc">قِس سرعة التنزيل والرفع والبنغ والتذبذب لشبكات Wi-Fi و4G و5G عبر خوادم Cloudflare متعددة الاتصالات مع بديل M-Lab NDT7.</string>
+    <string name="onboarding_page2_title">استجابة التطبيقات والألعاب</string>
+    <string name="onboarding_page2_desc">افحص زمن اتصال HTTPS لتطبيقاتك وألعاب الأندرويد المفضلة، واكتشف المشاكل المحلية، وافتح تقارير الأعطال بضغطة واحدة.</string>
+    <string name="onboarding_page3_title">سجل خاص على جهازك</string>
+    <string name="onboarding_page3_desc">تُحفظ جميع نتائجك بأمان على هاتفك. صفِّ النتائج حسب الشبكة، وشاركها كنص أو ملف CSV، واحفظ الموقع فقط عند اختيارك.</string>
+
+    <!-- Speed Screen -->
+    <string name="speed_screen_title">اختبار السرعة</string>
+    <string name="speed_start">ابدأ</string>
+    <string name="speed_cancel">إلغاء</string>
+    <string name="speed_retry">إعادة الاختبار</string>
+    <string name="speed_phase_idle">جاهز للاختبار</string>
+    <string name="speed_phase_connecting">جارٍ الاتصال…</string>
+    <string name="speed_phase_ping">جارٍ قياس البنغ والتذبذب…</string>
+    <string name="speed_phase_download">جارٍ اختبار التنزيل…</string>
+    <string name="speed_phase_upload">جارٍ اختبار الرفع…</string>
+    <string name="speed_phase_done">اكتمل الاختبار</string>
+    <string name="speed_phase_cancelled">تم إلغاء الاختبار</string>
+    <string name="speed_phase_error">تعذّر إكمال الاختبار</string>
+
+    <string name="metric_download">التنزيل</string>
+    <string name="metric_upload">الرفع</string>
+    <string name="metric_ping">البنغ</string>
+    <string name="metric_jitter">التذبذب</string>
+    <string name="unit_mbps">ميغابت/ث</string>
+    <string name="unit_mbs">ميغابايت/ث</string>
+    <string name="unit_ms">مللي ث</string>
+    <string name="unit_dbm">%1$d dBm</string>
+    <string name="value_placeholder">--</string>
+
+    <string name="network_wifi">واي فاي</string>
+    <string name="network_5g">5G</string>
+    <string name="network_4g">4G</string>
+    <string name="network_3g">3G</string>
+    <string name="network_mobile">بيانات الجوال</string>
+    <string name="network_ethernet">إيثرنت</string>
+    <string name="network_offline">غير متصل</string>
+    <string name="network_unknown_operator">شبكة غير معروفة</string>
+    <string name="network_wifi_hidden_ssid">واي فاي (اضغط لإظهار الاسم)</string>
+    <string name="signal_excellent">ممتازة</string>
+    <string name="signal_good">جيدة</string>
+    <string name="signal_fair">متوسطة</string>
+    <string name="signal_weak">ضعيفة</string>
+    <string name="signal_unavailable">الإشارة غير متوفرة</string>
+
+    <string name="chart_live_title">الرسم البياني المباشر</string>
+    <string name="chart_waiting_samples">سيظهر الرسم البياني للسرعة أثناء الاختبار</string>
+    <string name="provider_cloudflare">Cloudflare</string>
+    <string name="provider_mlab">M-Lab NDT7</string>
+    <string name="provider_label">الخادم: %1$s</string>
+
+    <!-- Dialogs on Speed Screen -->
+    <string name="mobile_data_warning_title">تنبيه بيانات الجوال</string>
+    <string name="mobile_data_warning_message">أنت متصل حالياً عبر بيانات الجوال (%1$s). قد يستهلك اختبار السرعة من 30 إلى 150 ميغابايت حسب سرعة اتصالك. هل تريد المتابعة؟</string>
+    <string name="action_continue">متابعة</string>
+    <string name="action_cancel">إلغاء</string>
+
+    <string name="mlab_fallback_title">التبديل إلى M-Lab NDT7؟</string>
+    <string name="mlab_fallback_message">تعذّر الوصول إلى خادم Cloudflare (%1$s). يمكنك استخدام M-Lab NDT7 كبديل.\n\nملاحظة خصوصية: ينشر M-Lab جميع بيانات الاختبار علناً لأغراض أبحاث الإنترنت، بما في ذلك عنوان IP الخاص بك.</string>
+    <string name="mlab_fallback_accept">استخدام M-Lab NDT7</string>
+
+    <string name="error_no_internet">لا يوجد اتصال نشط بالإنترنت. تحقق من الواي فاي أو بيانات الجوال وحاول مجدداً.</string>
+    <string name="error_network_changed">تغيّر اتصال الشبكة أثناء الاختبار. يرجى إعادة المحاولة.</string>
+    <string name="error_timeout">انتهت مهلة الاتصال بالخادم. تحقق من اتصالك وحاول مرة أخرى.</string>
+    <string name="error_generic">تعذّر إكمال الاختبار: %1$s</string>
+
+    <!-- Permissions -->
+    <string name="perm_wifi_ssid_title">إظهار اسم شبكة الواي فاي</string>
+    <string name="perm_wifi_ssid_rationale">يتطلب نظام أندرويد إذن الموقع لقراءة اسم شبكة الواي فاي المتصل بها. لا يرسل P Speed هذه البيانات لأي خادم ويعمل بشكل طبيعي إذا رفضت.</string>
+    <string name="perm_location_history_title">حفظ موقع GPS</string>
+    <string name="perm_location_history_rationale">اسمح بإذن الموقع لإرفاق إحداثيات GPS بسجل اختبارات السرعة المحفوظ على جهازك. يمكنك إيقاف هذا الخيار في أي وقت ويعمل التطبيق بالكامل بدونه.</string>
+    <string name="perm_phone_state_title">تحديد تفاصيل شبكة 4G / 5G</string>
+    <string name="perm_phone_state_rationale">اسمح بإذن حالة الهاتف ليتمكن P Speed من التمييز بين 4G و5G وقراءة قوة إشارة الجوال بدقة. يعمل اختبار السرعة بشكل طبيعي إذا رفضت.</string>
+    <string name="action_allow">سماح</string>
+    <string name="action_not_now">ليس الآن</string>
+
+    <!-- Latency Screen -->
+    <string name="latency_screen_title">الاستجابة والحالة</string>
+    <string name="latency_test_all">اختبار الكل</string>
+    <string name="latency_testing">جارٍ الفحص…</string>
+    <string name="latency_stop">إيقاف</string>
+    <string name="latency_add_platform">إضافة منصة</string>
+    <string name="latency_group_apps">التطبيقات</string>
+    <string name="latency_group_games">ألعاب أندرويد</string>
+    <string name="latency_games_estimate_note">تقيس استجابة الألعاب زمن مصافحة HTTPS للخوادم الرسمية وتُعد تقديراً لبنغ اللعب الفعلي.</string>
+    <string name="latency_estimate_badge">تقديري</string>
+    <string name="latency_samples_info">متوسط %1$d عينات</string>
+    <string name="latency_status_good">جيد</string>
+    <string name="latency_status_fair">متوسط</string>
+    <string name="latency_status_poor">ضعيف</string>
+    <string name="latency_status_unreachable">تعذّر الوصول من اتصالك</string>
+    <string name="latency_status_idle">لم يُفحص بعد</string>
+    <string name="latency_all_down_title">يبدو أن الإنترنت منقطع لديك</string>
+    <string name="latency_all_down_desc">لم تستجب أي من المنصات المختبرة. تحقق من جهاز التوجيه أو الواي فاي أو إشارة الجوال.</string>
+    <string name="latency_partial_down_title">تعذّر الوصول لبعض الخدمات من اتصالك</string>
+    <string name="latency_partial_down_desc">استجابت منصات أخرى بشكل طبيعي، لذا قد تكون المشكلة في مسار اتصالك أو DNS وليست انقطاعاً عالمياً.</string>
+    <string name="latency_all_ok_title">الاتصال يعمل بصورة جيدة</string>
+    <string name="latency_all_ok_desc">استجابت جميع المنصات المختبرة (%1$d) بشكل طبيعي من اتصالك.</string>
+    <string name="latency_check_outage">تحقق من تقارير الأعطال</string>
+    <string name="latency_retest_one">فحص</string>
+    <string name="latency_remove">حذف</string>
+    <string name="latency_reset_defaults">استعادة الافتراضي</string>
+    <string name="latency_add_dialog_title">إضافة منصة</string>
+    <string name="latency_add_name_label">اسم المنصة</string>
+    <string name="latency_add_name_hint">مثل: Discord أو Genshin Impact</string>
+    <string name="latency_add_url_label">الموقع أو النطاق</string>
+    <string name="latency_add_url_hint">مثل: discord.com</string>
+    <string name="latency_add_group_label">الفئة</string>
+    <string name="latency_add_invalid">يرجى إدخال اسم ونطاق صحيحين.</string>
+    <string name="action_add">إضافة</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_close">إغلاق</string>
+
+    <!-- History Screen -->
+    <string name="history_screen_title">سجل الاختبارات</string>
+    <string name="history_filter_all">الكل</string>
+    <string name="history_filter_other">أخرى</string>
+    <string name="history_empty_title">لا توجد اختبارات بعد</string>
+    <string name="history_empty_desc">ابدأ أول اختبار سرعة لبناء سجل خاص لأداء شبكات Wi-Fi و4G و5G على جهازك.</string>
+    <string name="history_empty_filter_title">لا توجد نتائج مطابقة</string>
+    <string name="history_empty_filter_desc">جرّب اختيار نوع شبكة آخر أو قم بإجراء اختبار على هذه الشبكة.</string>
+    <string name="history_go_to_speed">إجراء اختبار سرعة</string>
+    <string name="history_stat_tests">الاختبارات</string>
+    <string name="history_stat_best_dl">أعلى تنزيل</string>
+    <string name="history_stat_avg_ping">متوسط البنغ</string>
+    <string name="history_export_text">مشاركة كنص</string>
+    <string name="history_export_csv">تصدير CSV</string>
+    <string name="history_detail_title">تفاصيل الاختبار</string>
+    <string name="history_detail_date">التاريخ والوقت</string>
+    <string name="history_detail_network">نوع الشبكة</string>
+    <string name="history_detail_operator">المشغّل / الواي فاي</string>
+    <string name="history_detail_signal">قوة الإشارة</string>
+    <string name="history_detail_server">خادم الاختبار</string>
+    <string name="history_detail_location">موقع GPS</string>
+    <string name="history_location_not_saved">غير محفوظ</string>
+    <string name="history_delete_confirm_title">حذف نتيجة الاختبار؟</string>
+    <string name="history_delete_confirm_message">سيتم حذف هذه النتيجة نهائياً من جهازك.</string>
+    <string name="history_share_chooser">مشاركة نتيجة P Speed</string>
+    <string name="history_share_csv_chooser">مشاركة ملف CSV من P Speed</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_screen_title">الإعدادات</string>
+    <string name="settings_section_appearance">المظهر والعرض</string>
+    <string name="settings_section_appearance_sub">السمة وحجم النص والحركة</string>
+    <string name="settings_section_language">اللغة والوحدات</string>
+    <string name="settings_section_language_sub">العربية / الإنجليزية ووحدات السرعة</string>
+    <string name="settings_section_privacy">الخصوصية والبيانات</string>
+    <string name="settings_section_privacy_sub">موقع GPS والسجل المحفوظ</string>
+    <string name="settings_section_about">حول P Speed</string>
+    <string name="settings_section_about_sub">المطوّر والإصدار وملاحظات الإصدار</string>
+
+    <string name="settings_theme_label">المظهر</string>
+    <string name="settings_theme_system">النظام</string>
+    <string name="settings_theme_light">فاتح</string>
+    <string name="settings_theme_dark">داكن</string>
+
+    <string name="settings_language_label">لغة التطبيق</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_language_ar">العربية</string>
+
+    <string name="settings_text_size_label">حجم النص</string>
+    <string name="settings_text_small">صغير</string>
+    <string name="settings_text_default">افتراضي</string>
+    <string name="settings_text_large">كبير</string>
+
+    <string name="settings_units_label">وحدات السرعة</string>
+    <string name="settings_reduce_animations">تقليل الحركات</string>
+    <string name="settings_reduce_animations_desc">استخدام انتقالات هادئة وبسيطة ومؤشرات ثابتة</string>
+
+    <string name="settings_save_location">حفظ موقع GPS</string>
+    <string name="settings_save_location_desc">إرفاق إحداثيات الجهاز بنتائج السجل المحفوظة</string>
+    <string name="settings_clear_history">مسح السجل بالكامل</string>
+    <string name="settings_clear_history_desc">حذف %1$d اختبار محفوظ من هذا الهاتف</string>
+    <string name="settings_clear_history_confirm_title">مسح جميع السجلات؟</string>
+    <string name="settings_clear_history_confirm_message">سيؤدي ذلك إلى مسح جميع نتائج اختبارات السرعة المحفوظة على جهازك نهائياً.</string>
+    <string name="settings_history_cleared">تم مسح السجل</string>
+    <string name="settings_replay_onboarding">عرض الدليل الترحيبي</string>
+
+    <string name="about_creator">من تطوير باتريك نبيل (Patrick Nabil)</string>
+    <string name="about_version">الإصدار %1$s</string>
+    <string name="about_release_notes_title">ملاحظات الإصدار</string>
+    <string name="about_release_notes_body">الإصدار 26.06.26.0 — الإصدار الكامل\n• اختبار سرعة Cloudflare متعدد الاتصالات مع بديل M-Lab NDT7 والرسم البياني المباشر والبنغ والتذبذب\n• فاحص استجابة HTTPS للتطبيقات وألعاب أندرويد مع روابط Downdetector\n• اختبار بث الفيديو (480p حتى 4K) عبر Media3 ExoPlayer مع توصية الجودة المناسبة\n• مشاركة الواي فاي برمز QR مع تشفير AES-256 محلي وماسح CameraX ودعم المعرض\n• فاحص الأجهزة المتصلة على الواي فاي عبر ping وTCP وmDNS وSSDP مع تمييز الأجهزة غير المعروفة\n• خريطة التغطية عبر OpenStreetMap مع تسجيل موفّر للبطارية في المقدمة لشبكات 4G و5G NSA وعرض النقاط والمربعات وتصدير/استيراد مجهّل\n• سجل محلي خاص مع التصفية والمشاركة كنص وCSV\n• دعم كامل للغتين العربية والإنجليزية واتجاه RTL مع الوضعين الفاتح والداكن</string>
+
+    <!-- Navigation (Phase 2) -->
+    <string name="nav_tools">الأدوات</string>
+
+    <!-- Tools Hub -->
+    <string name="tools_screen_title">أدوات الشبكة</string>
+    <string name="tools_screen_subtitle">بث الفيديو وواي فاي QR والأجهزة وخريطة التغطية</string>
+    <string name="tool_video_title">اختبار بث الفيديو</string>
+    <string name="tool_video_desc">اختبر بث HLS وDASH الحقيقي من 480p حتى 4K عبر ExoPlayer واعرف الجودة الأنسب لاتصالك.</string>
+    <string name="tool_wifi_qr_title">مشاركة الواي فاي برمز QR</string>
+    <string name="tool_wifi_qr_desc">أنشئ رموز QR للواي فاي واحفظها مشفّرة محلياً، أو امسح رمز صديق بالكاميرا أو من المعرض.</string>
+    <string name="tool_devices_title">الأجهزة المتصلة</string>
+    <string name="tool_devices_desc">افحص شبكة الواي فاي باستخدام ping وTCP وmDNS وSSDP لاكتشاف الأجهزة المتصلة وتمييز المجهول منها.</string>
+    <string name="tool_coverage_title">خريطة التغطية</string>
+    <string name="tool_coverage_desc">سجّل قوة إشارة 4G و5G على خرائط OpenStreetMap مع نتائج اختبارات السرعة وشارك ملفات مجهّلة مع أصدقائك.</string>
+    <string name="tools_open_tool">فتح</string>
+    <string name="cd_back">رجوع</string>
+
+    <!-- Tool 1: Video Streaming Test -->
+    <string name="video_test_title">اختبار بث الفيديو</string>
+    <string name="video_test_subtitle">بث تكيّفي HLS وDASH حتى دقة 4K</string>
+    <string name="video_start_test">بدء اختبار الفيديو</string>
+    <string name="video_stop_test">إيقاف الاختبار</string>
+    <string name="video_retest">إعادة الاختبار</string>
+    <string name="video_phase_idle">جاهز لاختبار بث الفيديو التكيّفي</string>
+    <string name="video_phase_checking_links">جارٍ التحقق من روابط البث العامة…</string>
+    <string name="video_phase_loading">جارٍ تحميل البث وقياس زمن البدء…</string>
+    <string name="video_phase_playing">جارٍ تشغيل عيّنة البث المباشرة…</string>
+    <string name="video_phase_done">اكتمل اختبار بث الفيديو</string>
+    <string name="video_phase_error">تعذّر إكمال اختبار الفيديو</string>
+    <string name="video_stream_links_title">روابط البث التجريبية العامة</string>
+    <string name="video_link_ok">متاح</string>
+    <string name="video_link_checking">جارٍ الفحص…</string>
+    <string name="video_link_failed">غير متاح</string>
+    <string name="video_link_idle">لم يُفحص</string>
+    <string name="video_active_stream">المشغّل حالياً: %1$s</string>
+    <string name="video_metric_startup">زمن البدء</string>
+    <string name="video_metric_buffering">التخزين المؤقت</string>
+    <string name="video_metric_bitrate">متوسط البت</string>
+    <string name="video_metric_resolution">أعلى دقة</string>
+    <string name="video_metric_dropped">الإطارات المفقودة</string>
+    <string name="video_buffering_value">%1$d مرة (%2$.1f ث)</string>
+    <string name="video_recommended_title">الجودة الموصى بها</string>
+    <string name="video_recommended_desc">بناءً على متوسط معدل البت والدقة المحققة وزمن البدء والتوقفات والإطارات المفقودة.</string>
+    <string name="video_quality_ratings_title">تقييم كل جودة</string>
+    <string name="video_rating_smooth">سلسة</string>
+    <string name="video_rating_fair">متوسطة</string>
+    <string name="video_rating_poor">ضعيفة</string>
+    <string name="video_mobile_warning_title">تنبيه بيانات الجوال</string>
+    <string name="video_mobile_warning_message">أنت تستخدم بيانات الجوال (%1$s). قد يستهلك اختبار فيديو HD/4K من 20 إلى 80 ميغابايت من البيانات. هل تريد المتابعة؟</string>
+    <string name="video_error_no_stream">لم يستجب أي من روابط البث العامة. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.</string>
+    <string name="video_error_playback">تعذّر التشغيل: %1$s</string>
+    <string name="video_saved_to_history">تم الحفظ في السجل</string>
+
+    <!-- Tool 2: Share Wi-Fi by QR -->
+    <string name="wifi_qr_title">مشاركة الواي فاي برمز QR</string>
+    <string name="wifi_qr_subtitle">رموز WIFI: القياسية مشفّرة على جهازك فقط</string>
+    <string name="wifi_qr_tab_generate">إنشاء QR</string>
+    <string name="wifi_qr_tab_scan">مسح QR</string>
+    <string name="wifi_qr_android_note">لا يسمح نظام أندرويد للتطبيقات بقراءة كلمات مرور الواي فاي المحفوظة. أدخل كلمة المرور مرة واحدة لإنشاء رمز QR أو حفظها مشفّرة على هاتفك فقط.</string>
+    <string name="wifi_qr_ssid_label">اسم الشبكة (SSID)</string>
+    <string name="wifi_qr_ssid_hint">مثل: Home_5G</string>
+    <string name="wifi_qr_prefill_button">استخدام الواي فاي الحالي</string>
+    <string name="wifi_qr_password_label">كلمة المرور</string>
+    <string name="wifi_qr_password_hint">أدخل كلمة مرور الواي فاي</string>
+    <string name="wifi_qr_security_label">نوع الأمان</string>
+    <string name="wifi_qr_sec_wpa">WPA / WPA2</string>
+    <string name="wifi_qr_sec_wpa3">WPA3</string>
+    <string name="wifi_qr_sec_wep">WEP</string>
+    <string name="wifi_qr_sec_open">مفتوحة</string>
+    <string name="wifi_qr_hidden_network">شبكة مخفية</string>
+    <string name="wifi_qr_generate_button">إنشاء رمز QR</string>
+    <string name="wifi_qr_save_button">حفظ مشفّر</string>
+    <string name="wifi_qr_share_image">مشاركة صورة QR</string>
+    <string name="wifi_qr_saved_title">المحفوظة على هذا الهاتف</string>
+    <string name="wifi_qr_saved_badge">تشفير AES-256</string>
+    <string name="wifi_qr_saved_empty">لا توجد شبكات محفوظة بعد. تبقى الشبكات المحفوظة مشفّرة على هذا الجهاز فقط ولا تُرفع إلى السحابة.</string>
+    <string name="wifi_qr_saved_toast">تم حفظ الشبكة مشفّرة على هاتفك</string>
+    <string name="wifi_qr_validation_ssid">يرجى إدخال اسم الشبكة (SSID).</string>
+    <string name="wifi_qr_validation_pass">يرجى إدخال كلمة المرور لنوع الأمان المختار.</string>
+    <string name="wifi_qr_delete_title">حذف الشبكة المحفوظة؟</string>
+    <string name="wifi_qr_delete_message">هل تريد إزالة %1$s من هذا الجهاز؟</string>
+
+    <string name="wifi_scan_start_camera">تشغيل ماسح الكاميرا</string>
+    <string name="wifi_scan_from_gallery">مسح من المعرض</string>
+    <string name="wifi_scan_hint">وجّه الكاميرا نحو رمز QR للواي فاي، أو اختر صورة من معرض الصور.</string>
+    <string name="wifi_scan_camera_denied">تم رفض إذن الكاميرا. لا يزال بإمكانك مسح أي رمز QR للواي فاي من صورة في المعرض أدناه.</string>
+    <string name="wifi_scan_perm_title">إذن الكاميرا لمسح QR</string>
+    <string name="wifi_scan_perm_rationale">يستخدم P Speed الكاميرا فقط أثناء مسح رمز QR للواي فاي. إذا فضّلت عدم السماح بالكاميرا، يمكنك مسح الرمز من صورة في المعرض بدلاً من ذلك.</string>
+    <string name="wifi_scan_not_wifi_qr">رمز QR هذا لا يحتوي على بيانات شبكة واي فاي.</string>
+    <string name="wifi_scan_no_qr_found">لم يتم العثور على رمز QR في الصورة المختارة.</string>
+    <string name="wifi_join_dialog_title">الانضمام إلى شبكة الواي فاي؟</string>
+    <string name="wifi_join_dialog_message">الشبكة: %1$s\nالأمان: %2$s\n\nهل تريد فتح شاشة إضافة شبكة الواي فاي في أندرويد للاتصال؟</string>
+    <string name="wifi_join_confirm">انضمام للشبكة</string>
+    <string name="wifi_join_added">تمت إضافة الشبكة عبر إعدادات أندرويد للواي فاي.</string>
+    <string name="wifi_join_already_exists">هذه الشبكة محفوظة بالفعل على هاتفك.</string>
+    <string name="wifi_join_failed">تعذّرت إضافة إعدادات شبكة الواي فاي على جهازك.</string>
+    <string name="wifi_join_android10_sent">تم إرسال اقتراح الشبكة لـ %1$s ونُسخت كلمة المرور لتسهيل الاتصال من إعدادات الواي فاي.</string>
+    <string name="cd_qr_code">رمز QR لشبكة الواي فاي</string>
+    <string name="cd_toggle_password">إظهار أو إخفاء كلمة المرور</string>
+
+    <!-- History Video Tab -->
+    <string name="history_type_speed">اختبارات السرعة</string>
+    <string name="history_type_video">اختبارات الفيديو</string>
+    <string name="history_video_empty_title">لا توجد اختبارات فيديو بعد</string>
+    <string name="history_video_empty_desc">شغّل اختبار بث الفيديو من تبويب الأدوات لحفظ زمن البدء ومعدل البت والدقة والجودة الموصى بها.</string>
+    <string name="history_go_to_video">تشغيل اختبار الفيديو</string>
+    <string name="history_video_detail_title">تفاصيل اختبار الفيديو</string>
+    <string name="history_video_stream">مصدر البث</string>
+
+    <!-- Tool 3: Connected Devices -->
+    <string name="devices_screen_title">الأجهزة المتصلة</string>
+    <string name="devices_screen_subtitle">فاحص شبكة الواي فاي عبر ping وTCP وmDNS وSSDP</string>
+    <string name="devices_wifi_only_title">يتطلب اتصال واي فاي</string>
+    <string name="devices_wifi_only_desc_mobile">أنت متصل حالياً ببيانات الجوال (%1$s). أداة الأجهزة المتصلة تفحص شبكتك المحلية وتعمل على الواي فاي فقط.</string>
+    <string name="devices_wifi_only_desc_offline">أنت غير متصل حالياً. اتصل بشبكة واي فاي لفحص الأجهزة الموجودة على شبكتك المحلية.</string>
+    <string name="devices_perm_local_net_title">إذن الشبكة المحلية</string>
+    <string name="devices_perm_local_net_rationale">يتطلب أندرويد إذن الشبكة المحلية لاكتشاف الأجهزة على شبكة الواي فاي عبر ping وفحوصات TCP وmDNS وSSDP. يحتفظ P Speed بجميع النتائج بخصوصية على هاتفك.</string>
+    <string name="devices_perm_denied_title">مطلوب الوصول إلى الشبكة المحلية</string>
+    <string name="devices_perm_denied_desc">تم رفض إذن الشبكة المحلية، لذا لا يمكن لـ P Speed فحص الأجهزة على شبكة الواي فاي. يمكنك السماح به في أي وقت لبدء الفحص.</string>
+    <string name="devices_perm_request_again">السماح بالشبكة المحلية</string>
+    <string name="devices_scan_button">فحص الشبكة</string>
+    <string name="devices_rescan_button">إعادة الفحص</string>
+    <string name="devices_cancel_button">إلغاء</string>
+    <string name="devices_scanning_progress">جارٍ فحص الشبكة… %1$d / %2$d عنوان</string>
+    <string name="devices_scanning_discovery">جارٍ الاستماع لخدمات mDNS وSSDP…</string>
+    <string name="devices_scan_complete">اكتمل الفحص • تم العثور على %1$d جهاز</string>
+    <string name="devices_scan_cancelled">تم إلغاء الفحص • تم العثور على %1$d جهاز</string>
+    <string name="devices_scan_idle">اضغط فحص الشبكة لاستعراض الأجهزة المتصلة بالواي فاي.</string>
+    <string name="devices_scan_error">تعذّرت قراءة تفاصيل شبكة الواي فاي المحلية. تأكد من اتصالك بالواي فاي وحاول مجدداً.</string>
+    <string name="devices_subnet_label">الشبكة الفرعية %1$s</string>
+    <string name="devices_unknown_summary">%1$d غير معروف</string>
+    <string name="devices_all_known_summary">الكل معروف</string>
+    <string name="devices_disclaimer_sleeping">قد لا تظهر الأجهزة في وضع السكون أو المحمية بجدار حماية أثناء الفحص. يخفي نظام أندرويد عناوين MAC عن التطبيقات.</string>
+    <string name="devices_badge_this_phone">هذا الهاتف</string>
+    <string name="devices_badge_router">الراوتر</string>
+    <string name="devices_badge_known">معروف</string>
+    <string name="devices_badge_unknown">غير معروف</string>
+    <string name="devices_response_ms">%1$d مللي ث</string>
+    <string name="devices_response_local">محلي</string>
+    <string name="devices_type_router">راوتر / بوابة الشبكة</string>
+    <string name="devices_type_phone">هاتف / جهاز لوحي</string>
+    <string name="devices_type_computer">حاسوب / لابتوب</string>
+    <string name="devices_type_tv">تلفاز / مشغّل وسائط</string>
+    <string name="devices_type_printer">طابعة</string>
+    <string name="devices_type_smart_home">منزل ذكي / IoT</string>
+    <string name="devices_type_console">جهاز ألعاب</string>
+    <string name="devices_type_unknown">جهاز شبكة</string>
+    <string name="devices_unnamed_device">جهاز بدون اسم</string>
+    <string name="devices_edit_dialog_title">تعديل الجهاز</string>
+    <string name="devices_edit_name_label">اسم مخصّص</string>
+    <string name="devices_edit_name_hint">مثل: تلفاز الصالة أو هاتف أمي</string>
+    <string name="devices_edit_known_label">تمييز كجهاز معروف</string>
+    <string name="devices_edit_known_desc">تظهر الأجهزة المعروفة بهدوء في القائمة، بينما يتم تمييز الأجهزة غير المعروفة.</string>
+    <string name="devices_edit_detected_name">الاسم المكتشف: %1$s</string>
+    <string name="action_save">حفظ</string>
+    <string name="cd_edit_device">تعديل اسم الجهاز وحالة المعرفة</string>
+
+    <!-- Tool 4: Coverage Map -->
+    <string name="coverage_screen_title">خريطة التغطية</string>
+    <string name="coverage_screen_subtitle">قراءات الإشارة الخاصة بك على OpenStreetMap</string>
+    <string name="coverage_disclaimer">تعرض هذه الخريطة الأماكن التي تم قياسها بواسطتك والملفات المستوردة فقط — وليست تغطية رسمية للمشغّل.</string>
+    <string name="coverage_osm_attribution">© مساهمو OpenStreetMap</string>
+    <string name="coverage_start_recording">بدء التسجيل</string>
+    <string name="coverage_stop_recording">إيقاف التسجيل</string>
+    <string name="coverage_recording_live">جارٍ التسجيل • %1$d قراءة</string>
+    <string name="coverage_recording_hint">يسجّل الوضع الموفّر للبطارية عند تنقّلك (~15 م) أو كل بضع ثوانٍ حتى تضغط إيقاف.</string>
+    <string name="coverage_mode_points">نقاط</string>
+    <string name="coverage_mode_grid">مربعات شبكية</string>
+    <string name="coverage_legend_strong">قوية</string>
+    <string name="coverage_legend_medium">متوسطة</string>
+    <string name="coverage_legend_weak">ضعيفة</string>
+    <string name="coverage_filter_network">الشبكة</string>
+    <string name="coverage_filter_operator">المشغّل</string>
+    <string name="coverage_filter_date">التاريخ</string>
+    <string name="coverage_filter_all">الكل</string>
+    <string name="coverage_filter_5g">5G</string>
+    <string name="coverage_filter_5g_nsa">5G NSA</string>
+    <string name="coverage_filter_4g">4G</string>
+    <string name="coverage_filter_3g">3G</string>
+    <string name="coverage_filter_wifi">واي فاي</string>
+    <string name="coverage_filter_date_all">كل الأوقات</string>
+    <string name="coverage_filter_date_today">اليوم</string>
+    <string name="coverage_filter_date_7d">آخر 7 أيام</string>
+    <string name="coverage_filter_date_30d">آخر 30 يوماً</string>
+    <string name="coverage_include_speed_tests">تضمين اختبارات السرعة</string>
+    <string name="coverage_points_count">عرض %1$d قراءة</string>
+    <string name="coverage_cells_count">عرض %1$d مربع (%2$d قراءة)</string>
+    <string name="coverage_empty_hint">لا توجد قراءات مطابقة للفلاتر بعد. اضغط بدء التسجيل أثناء التنقّل، أو أجرِ اختبار سرعة مع تفعيل GPS، أو استورد ملفاً من صديق.</string>
+    <string name="coverage_export_button">تصدير</string>
+    <string name="coverage_import_button">استيراد</string>
+    <string name="coverage_export_privacy_note">تُزال الأسماء وتفاصيل الواي فاي تلقائياً عند التصدير.</string>
+    <string name="coverage_export_success">تم تصدير %1$d قراءة خلوية مجهّلة.</string>
+    <string name="coverage_export_empty">لا توجد قراءات خلوية للتصدير (تُستبعد بيانات الواي فاي للخصوصية).</string>
+    <string name="coverage_export_failed">تعذّر تصدير ملف التغطية.</string>
+    <string name="coverage_import_success">تم استيراد %1$d قراءة جديدة (تم تخطي %2$d مكررة).</string>
+    <string name="coverage_import_none">لا توجد قراءات جديدة (تم تخطي %1$d مكررة).</string>
+    <string name="coverage_import_failed">تعذّرت قراءة ملف التغطية. تأكد أنه ملف مُصدّر من P Speed.</string>
+    <string name="coverage_source_speed_test">اختبار سرعة</string>
+    <string name="coverage_source_recorded">مُسجّلة</string>
+    <string name="coverage_source_imported">مستوردة</string>
+    <string name="coverage_cell_detail_title">منطقة شبكية (%1$d قراءة)</string>
+    <string name="coverage_cell_avg_signal">متوسط الإشارة: %1$s</string>
+    <string name="coverage_net_5g_nsa">5G NSA</string>
+    <string name="coverage_perm_location_title">أذونات الموقع والإشارة</string>
+    <string name="coverage_perm_location_rationale">يحتاج تسجيل التغطية إلى إذن الموقع لوضع قراءات الإشارة على الخريطة، وإذن حالة الهاتف لاكتشاف 4G و5G NSA بدقة، وإذن الإشعارات لإظهار حالة التسجيل وزر الإيقاف.</string>
+    <string name="coverage_perm_location_denied">إذن الموقع مطلوب لتسجيل قراءات التغطية. لا يزال بإمكانك عرض القراءات الحالية أو استيراد ملفات من الأصدقاء.</string>
+    <string name="coverage_notif_channel_name">تسجيل التغطية</string>
+    <string name="coverage_notif_channel_desc">يعرض إشعاراً عندما يسجّل P Speed قراءات تغطية الإشارة</string>
+    <string name="coverage_notif_title">جارٍ تسجيل تغطية الإشارة</string>
+    <string name="coverage_notif_body">%1$d قراءة • %2$s (%3$s)</string>
+    <string name="coverage_notif_body_waiting">بانتظار إشارة GPS… %1$d قراءة</string>
+    <string name="coverage_notif_stop">إيقاف</string>
+    <string name="cd_center_map">توسيط الخريطة على القراءات أو موقعك الحالي</string>
+    <string name="cd_toggle_filters">إظهار أو إخفاء الفلاتر</string>
+
+    <!-- Accessibility Content Descriptions -->
+    <string name="cd_app_logo">شعار P Speed</string>
+    <string name="cd_speed_gauge">مقياس السرعة المتحرك يعرض %1$s</string>
+    <string name="cd_signal_strength">مؤشر قوة الإشارة</string>
+    <string name="cd_expand_section">توسيع أو طي القسم</string>
+    <string name="cd_delete_item">حذف العنصر</string>
+    <string name="cd_share_item">مشاركة العنصر</string>
+    <string name="cd_outage_link">فتح تقارير الأعطال</string>
+    <string name="cd_refresh_network">تحديث تفاصيل الشبكة</string>
+    <string name="cd_onboarding_art">رسم توضيحي للترحيب</string>
+    <string name="cd_empty_history">رسم توضيحي للسجل الفارغ</string>
+</resources>

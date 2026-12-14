@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Keep encrypted Wi-Fi credentials and local test logs strictly on this device -->
+    <exclude domain="database" path="pspeed_database" />
+    <exclude domain="database" path="pspeed_database-wal" />
+    <exclude domain="database" path="pspeed_database-shm" />
+</full-backup-content>
