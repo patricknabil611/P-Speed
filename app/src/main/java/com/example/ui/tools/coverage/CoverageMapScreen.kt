@@ -54,6 +54,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -106,9 +107,17 @@ fun CoverageMapScreen(
 
     var showFilters by remember { mutableStateOf(false) }
     var showPermRationale by remember { mutableStateOf(false) }
+    var showPreciseLocRationale by remember { mutableStateOf(false) }
     var centerTarget by remember { mutableStateOf<MapCenterTarget?>(null) }
     var selectedPoint by remember { mutableStateOf<CoverageMapPoint?>(null) }
     var selectedCell by remember { mutableStateOf<CoverageGridCell?>(null) }
+
+    // Always stop pending high-accuracy location requests when leaving the Coverage Map screen
+    DisposableEffect(viewModel) {
+        onDispose {
+            viewModel.cancelPendingLocationFetch()
+        }
+    }
 
     val recordingPermissions = remember {
         buildList {
@@ -183,14 +192,20 @@ fun CoverageMapScreen(
     }
 
     fun requestStartRecording() {
-        val hasLocation = ContextCompat.checkSelfPermission(
+        val hasPrecise = ContextCompat.checkSelfPermission(
             context,
             Manifest.permission.ACCESS_FINE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED ||
-            ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.ACCESS_COARSE_LOCATION
-            ) == PackageManager.PERMISSION_GRANTED
+        ) == PackageManager.PERMISSION_GRANTED
+        val hasCoarse = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+
+        // If only approximate location is granted, ask explicitly for precise location for coverage mapping
+        if (hasCoarse && !hasPrecise) {
+            showPreciseLocRationale = true
+            return
+        }
 
         val needsPhoneState = ContextCompat.checkSelfPermission(
             context,
@@ -203,11 +218,26 @@ fun CoverageMapScreen(
                 Manifest.permission.POST_NOTIFICATIONS
             ) != PackageManager.PERMISSION_GRANTED
 
-        if (hasLocation && !needsPhoneState && !needsNotifications) {
+        if (hasPrecise && !needsPhoneState && !needsNotifications) {
             viewModel.startRecording()
         } else {
             showPermRationale = true
         }
+    }
+
+    if (showPreciseLocRationale) {
+        PermissionRationaleDialog(
+            title = stringResource(R.string.coverage_precise_location_title),
+            message = stringResource(R.string.coverage_precise_location_rationale),
+            icon = Icons.Rounded.MyLocation,
+            onAllow = {
+                showPreciseLocRationale = false
+                permLauncher.launch(recordingPermissions)
+            },
+            onDismiss = {
+                showPreciseLocRationale = false
+            }
+        )
     }
 
     if (showPermRationale) {
@@ -221,16 +251,11 @@ fun CoverageMapScreen(
             },
             onDismiss = {
                 showPermRationale = false
-                // If location was already granted earlier, still allow recording even if user declined extra permissions
-                val hasLoc = ContextCompat.checkSelfPermission(
+                val hasPrecise = ContextCompat.checkSelfPermission(
                     context,
                     Manifest.permission.ACCESS_FINE_LOCATION
-                ) == PackageManager.PERMISSION_GRANTED ||
-                    ContextCompat.checkSelfPermission(
-                        context,
-                        Manifest.permission.ACCESS_COARSE_LOCATION
-                    ) == PackageManager.PERMISSION_GRANTED
-                if (hasLoc) {
+                ) == PackageManager.PERMISSION_GRANTED
+                if (hasPrecise) {
                     viewModel.startRecording()
                 }
             }
@@ -1008,9 +1033,27 @@ private fun SelectedPointCard(
             }
 
             val signalText = point.signalDbm?.let { stringResource(R.string.unit_dbm, it) }
-                ?: stringResource(R.string.signal_unavailable)
+                ?: stringResource(R.string.value_not_available)
+            val qualityText = when (point.signalQuality.uppercase()) {
+                "EXCELLENT" -> stringResource(R.string.signal_excellent)
+                "GOOD" -> stringResource(R.string.signal_good)
+                "FAIR" -> stringResource(R.string.signal_fair)
+                "POOR" -> stringResource(R.string.signal_poor)
+                else -> ""
+            }
+            val accuracyText = point.locationAccuracyMeters?.let {
+                stringResource(R.string.location_accuracy_meters, it)
+            }
+            val metaLine = listOfNotNull(
+                signalText,
+                qualityText.takeIf { it.isNotBlank() },
+                point.signalBand.takeIf { it.isNotBlank() },
+                accuracyText,
+                sourceLabel,
+                dateText
+            ).joinToString(" • ")
             Text(
-                text = "$signalText • $sourceLabel • $dateText",
+                text = metaLine,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

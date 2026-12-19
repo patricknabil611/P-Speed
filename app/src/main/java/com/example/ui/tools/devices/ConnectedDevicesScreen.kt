@@ -330,6 +330,7 @@ private fun WifiOnlyMessageCard(
 ) {
     val networkLabel = when (networkType) {
         NetworkType.FIVE_G -> stringResource(R.string.network_5g)
+        NetworkType.FIVE_G_NSA -> stringResource(R.string.coverage_net_5g_nsa)
         NetworkType.FOUR_G -> stringResource(R.string.network_4g)
         NetworkType.THREE_G -> stringResource(R.string.network_3g)
         NetworkType.ETHERNET -> stringResource(R.string.network_ethernet)

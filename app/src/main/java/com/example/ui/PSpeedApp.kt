@@ -33,6 +33,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -70,7 +71,23 @@ import com.example.ui.tools.video.VideoTestScreen
 import com.example.ui.tools.video.VideoTestViewModel
 import com.example.ui.tools.wifiqr.WifiQrScreen
 import com.example.ui.tools.wifiqr.WifiQrViewModel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+
+/**
+ * Lazy providers for each feature ViewModel so screens initialize their
+ * Room DAOs, network/LAN monitors, map, camera, or video player only when opened.
+ */
+class PSpeedViewModels(
+    val settings: () -> SettingsViewModel,
+    val speed: () -> SpeedTestViewModel,
+    val latency: () -> LatencyViewModel,
+    val videoTest: () -> VideoTestViewModel,
+    val wifiQr: () -> WifiQrViewModel,
+    val connectedDevices: () -> ConnectedDevicesViewModel,
+    val coverageMap: () -> CoverageMapViewModel,
+    val history: () -> HistoryViewModel
+)
 
 enum class PSpeedTab(
     @StringRes val labelRes: Int,
@@ -87,19 +104,25 @@ enum class PSpeedTab(
 
 @Composable
 fun PSpeedApp(
-    speedViewModel: SpeedTestViewModel,
-    latencyViewModel: LatencyViewModel,
-    videoTestViewModel: VideoTestViewModel,
-    wifiQrViewModel: WifiQrViewModel,
-    connectedDevicesViewModel: ConnectedDevicesViewModel,
-    coverageMapViewModel: CoverageMapViewModel,
-    historyViewModel: HistoryViewModel,
-    settingsViewModel: SettingsViewModel
+    viewModels: PSpeedViewModels,
+    onMainContentReady: () -> Unit = {}
 ) {
+    val settingsViewModel = remember(viewModels) { viewModels.settings() }
     val prefs by settingsViewModel.preferences.collectAsStateWithLifecycle()
-    var splashDone by rememberSaveable { mutableStateOf(false) }
+    val prefsLoaded by settingsViewModel.hasLoadedPreferences.collectAsStateWithLifecycle()
+
+    var splashAnimDone by rememberSaveable { mutableStateOf(false) }
+    var prefsWaitTimedOut by remember { mutableStateOf(false) }
     var currentTab by rememberSaveable { mutableStateOf(PSpeedTab.SPEED) }
     var activeTool by rememberSaveable { mutableStateOf<PSpeedTool?>(null) }
+
+    // Never hang on splash if DataStore is unusually slow; fall back to defaults after 1.6s
+    LaunchedEffect(Unit) {
+        delay(1_600L)
+        prefsWaitTimedOut = true
+    }
+
+    val splashDone = splashAnimDone && (prefsLoaded || prefsWaitTimedOut)
 
     PSpeedTheme(
         themeMode = prefs.themeMode,
@@ -110,12 +133,15 @@ fun PSpeedApp(
     ) {
         when {
             !splashDone -> {
-                AnimatedSplashScreen(onFinished = { splashDone = true })
+                AnimatedSplashScreen(onFinished = { splashAnimDone = true })
             }
             !prefs.hasCompletedOnboarding -> {
                 OnboardingScreen(onFinish = { settingsViewModel.completeOnboarding() })
             }
             else -> {
+                LaunchedEffect(Unit) {
+                    onMainContentReady()
+                }
                 MainShell(
                     currentTab = currentTab,
                     activeTool = activeTool,
@@ -130,14 +156,7 @@ fun PSpeedApp(
                         if (tool != null) currentTab = PSpeedTab.TOOLS
                     },
                     reduceAnimations = prefs.reduceAnimations,
-                    speedViewModel = speedViewModel,
-                    latencyViewModel = latencyViewModel,
-                    videoTestViewModel = videoTestViewModel,
-                    wifiQrViewModel = wifiQrViewModel,
-                    connectedDevicesViewModel = connectedDevicesViewModel,
-                    coverageMapViewModel = coverageMapViewModel,
-                    historyViewModel = historyViewModel,
-                    settingsViewModel = settingsViewModel
+                    viewModels = viewModels
                 )
             }
         }
@@ -151,14 +170,7 @@ private fun MainShell(
     onSelectTab: (PSpeedTab) -> Unit,
     onSelectTool: (PSpeedTool?) -> Unit,
     reduceAnimations: Boolean,
-    speedViewModel: SpeedTestViewModel,
-    latencyViewModel: LatencyViewModel,
-    videoTestViewModel: VideoTestViewModel,
-    wifiQrViewModel: WifiQrViewModel,
-    connectedDevicesViewModel: ConnectedDevicesViewModel,
-    coverageMapViewModel: CoverageMapViewModel,
-    historyViewModel: HistoryViewModel,
-    settingsViewModel: SettingsViewModel
+    viewModels: PSpeedViewModels
 ) {
     val haptic = LocalHapticFeedback.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -216,14 +228,7 @@ private fun MainShell(
                             currentTab = currentTab,
                             activeTool = activeTool,
                             reduceAnimations = reduceAnimations,
-                            speedViewModel = speedViewModel,
-                            latencyViewModel = latencyViewModel,
-                            videoTestViewModel = videoTestViewModel,
-                            wifiQrViewModel = wifiQrViewModel,
-                            connectedDevicesViewModel = connectedDevicesViewModel,
-                            coverageMapViewModel = coverageMapViewModel,
-                            historyViewModel = historyViewModel,
-                            settingsViewModel = settingsViewModel,
+                            viewModels = viewModels,
                             onNavigateToSpeed = { onSelectTab(PSpeedTab.SPEED) },
                             onOpenTool = onSelectTool,
                             onShowMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
@@ -272,14 +277,7 @@ private fun MainShell(
                     currentTab = currentTab,
                     activeTool = activeTool,
                     reduceAnimations = reduceAnimations,
-                    speedViewModel = speedViewModel,
-                    latencyViewModel = latencyViewModel,
-                    videoTestViewModel = videoTestViewModel,
-                    wifiQrViewModel = wifiQrViewModel,
-                    connectedDevicesViewModel = connectedDevicesViewModel,
-                    coverageMapViewModel = coverageMapViewModel,
-                    historyViewModel = historyViewModel,
-                    settingsViewModel = settingsViewModel,
+                    viewModels = viewModels,
                     onNavigateToSpeed = { onSelectTab(PSpeedTab.SPEED) },
                     onOpenTool = onSelectTool,
                     onShowMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
@@ -295,14 +293,7 @@ private fun TabContent(
     currentTab: PSpeedTab,
     activeTool: PSpeedTool?,
     reduceAnimations: Boolean,
-    speedViewModel: SpeedTestViewModel,
-    latencyViewModel: LatencyViewModel,
-    videoTestViewModel: VideoTestViewModel,
-    wifiQrViewModel: WifiQrViewModel,
-    connectedDevicesViewModel: ConnectedDevicesViewModel,
-    coverageMapViewModel: CoverageMapViewModel,
-    historyViewModel: HistoryViewModel,
-    settingsViewModel: SettingsViewModel,
+    viewModels: PSpeedViewModels,
     onNavigateToSpeed: () -> Unit,
     onOpenTool: (PSpeedTool?) -> Unit,
     onShowMessage: (String) -> Unit,
@@ -315,38 +306,62 @@ private fun TabContent(
         modifier = modifier.fillMaxSize()
     ) { (tab, tool) ->
         when (tab) {
-            PSpeedTab.SPEED -> SpeedTestScreen(viewModel = speedViewModel)
-            PSpeedTab.LATENCY -> LatencyScreen(viewModel = latencyViewModel)
+            PSpeedTab.SPEED -> {
+                val vm = remember(viewModels) { viewModels.speed() }
+                SpeedTestScreen(viewModel = vm)
+            }
+            PSpeedTab.LATENCY -> {
+                val vm = remember(viewModels) { viewModels.latency() }
+                LatencyScreen(viewModel = vm)
+            }
             PSpeedTab.TOOLS -> when (tool) {
                 null -> ToolsHubScreen(onOpenTool = { onOpenTool(it) })
-                PSpeedTool.VIDEO_STREAMING -> VideoTestScreen(
-                    viewModel = videoTestViewModel,
-                    onBack = { onOpenTool(null) }
-                )
-                PSpeedTool.WIFI_QR -> WifiQrScreen(
-                    viewModel = wifiQrViewModel,
-                    onBack = { onOpenTool(null) },
-                    onShowMessage = onShowMessage
-                )
-                PSpeedTool.CONNECTED_DEVICES -> ConnectedDevicesScreen(
-                    viewModel = connectedDevicesViewModel,
-                    onBack = { onOpenTool(null) }
-                )
-                PSpeedTool.COVERAGE_MAP -> CoverageMapScreen(
-                    viewModel = coverageMapViewModel,
-                    onBack = { onOpenTool(null) },
-                    onShowMessage = onShowMessage
+                PSpeedTool.VIDEO_STREAMING -> {
+                    val vm = remember(viewModels) { viewModels.videoTest() }
+                    VideoTestScreen(
+                        viewModel = vm,
+                        onBack = { onOpenTool(null) }
+                    )
+                }
+                PSpeedTool.WIFI_QR -> {
+                    val vm = remember(viewModels) { viewModels.wifiQr() }
+                    WifiQrScreen(
+                        viewModel = vm,
+                        onBack = { onOpenTool(null) },
+                        onShowMessage = onShowMessage
+                    )
+                }
+                PSpeedTool.CONNECTED_DEVICES -> {
+                    val vm = remember(viewModels) { viewModels.connectedDevices() }
+                    ConnectedDevicesScreen(
+                        viewModel = vm,
+                        onBack = { onOpenTool(null) }
+                    )
+                }
+                PSpeedTool.COVERAGE_MAP -> {
+                    val vm = remember(viewModels) { viewModels.coverageMap() }
+                    CoverageMapScreen(
+                        viewModel = vm,
+                        onBack = { onOpenTool(null) },
+                        onShowMessage = onShowMessage
+                    )
+                }
+            }
+            PSpeedTab.HISTORY -> {
+                val vm = remember(viewModels) { viewModels.history() }
+                HistoryScreen(
+                    viewModel = vm,
+                    onNavigateToSpeed = onNavigateToSpeed,
+                    onNavigateToVideoTest = { onOpenTool(PSpeedTool.VIDEO_STREAMING) }
                 )
             }
-            PSpeedTab.HISTORY -> HistoryScreen(
-                viewModel = historyViewModel,
-                onNavigateToSpeed = onNavigateToSpeed,
-                onNavigateToVideoTest = { onOpenTool(PSpeedTool.VIDEO_STREAMING) }
-            )
-            PSpeedTab.SETTINGS -> SettingsScreen(
-                viewModel = settingsViewModel,
-                onHistoryClearedMessage = onShowMessage
-            )
+            PSpeedTab.SETTINGS -> {
+                val vm = remember(viewModels) { viewModels.settings() }
+                SettingsScreen(
+                    viewModel = vm,
+                    onHistoryClearedMessage = onShowMessage
+                )
+            }
         }
     }
 }

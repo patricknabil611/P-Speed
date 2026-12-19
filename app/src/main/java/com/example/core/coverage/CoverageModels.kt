@@ -1,5 +1,7 @@
 package com.example.core.coverage
 
+import com.example.core.network.SignalAndLocationMetrics
+import com.example.domain.model.SignalQuality
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -51,10 +53,13 @@ data class CoverageMapPoint(
     val source: CoveragePointSource,
     val downloadMbps: Double? = null,
     val uploadMbps: Double? = null,
-    val pingMs: Double? = null
+    val pingMs: Double? = null,
+    val signalQuality: String = "",
+    val signalBand: String = "",
+    val locationAccuracyMeters: Float? = null
 ) {
     val tier: SignalQualityTier
-        get() = classifySignalTier(signalDbm, signalLevel)
+        get() = classifySignalTier(signalDbm, signalLevel, networkType)
 }
 
 data class CoverageGridCell(
@@ -81,7 +86,8 @@ data class RecordingSessionStatus(
     val lastSignalDbm: Int? = null,
     val lastOperator: String = "",
     val lastLatitude: Double? = null,
-    val lastLongitude: Double? = null
+    val lastLongitude: Double? = null,
+    val lastAccuracyMeters: Float? = null
 )
 
 object CoverageRecordingStateHolder {
@@ -97,13 +103,25 @@ object CoverageRecordingStateHolder {
     }
 }
 
-fun classifySignalTier(signalDbm: Int?, signalLevel: Int): SignalQualityTier {
-    return when {
-        signalDbm != null -> when {
-            signalDbm >= -85 -> SignalQualityTier.STRONG
-            signalDbm >= -105 -> SignalQualityTier.MEDIUM
-            else -> SignalQualityTier.WEAK
+fun classifySignalTier(
+    signalDbm: Int?,
+    signalLevel: Int,
+    networkType: String = "MOBILE"
+): SignalQualityTier {
+    if (signalDbm != null) {
+        val norm = normalizeCoverageNetworkType(networkType)
+        val quality = if (norm == "WIFI") {
+            SignalAndLocationMetrics.classifyWifiSignalQuality(signalDbm)
+        } else {
+            SignalAndLocationMetrics.classifyMobileSignalQuality(signalDbm)
         }
+        return when (quality) {
+            SignalQuality.EXCELLENT, SignalQuality.GOOD -> SignalQualityTier.STRONG
+            SignalQuality.FAIR -> SignalQualityTier.MEDIUM
+            SignalQuality.POOR, SignalQuality.UNAVAILABLE -> SignalQualityTier.WEAK
+        }
+    }
+    return when {
         signalLevel >= 3 -> SignalQualityTier.STRONG
         signalLevel == 2 -> SignalQualityTier.MEDIUM
         else -> SignalQualityTier.WEAK
@@ -178,7 +196,7 @@ fun aggregateToGridCells(
             count = bucket.size,
             avgSignalDbm = avgDbm,
             avgSignalLevel = avgLevel,
-            tier = classifySignalTier(avgDbm, avgLevel),
+            tier = classifySignalTier(avgDbm, avgLevel, dominantNet),
             dominantNetwork = dominantNet,
             dominantOperator = dominantOp,
             latestTimestampMillis = latestTs

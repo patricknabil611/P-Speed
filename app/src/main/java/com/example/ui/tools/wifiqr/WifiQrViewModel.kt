@@ -62,7 +62,7 @@ class WifiQrViewModel(
     val uiState: StateFlow<WifiQrUiState> = _uiState.asStateFlow()
 
     init {
-        prefillSsidIfAvailable(overwriteIfBlankOnly = true)
+        prefillSsidIfAvailable(overwriteIfBlankOnly = true, triggerRefresh = false)
     }
 
     fun updateSsid(value: String) {
@@ -87,8 +87,13 @@ class WifiQrViewModel(
         _uiState.update { it.copy(isHidden = hidden) }
     }
 
-    fun prefillSsidIfAvailable(overwriteIfBlankOnly: Boolean = false): Boolean {
-        networkMonitor.refresh()
+    fun prefillSsidIfAvailable(
+        overwriteIfBlankOnly: Boolean = false,
+        triggerRefresh: Boolean = true
+    ): Boolean {
+        if (triggerRefresh) {
+            networkMonitor.refresh()
+        }
         val snap = networkMonitor.snapshot.value
         if (snap.type == NetworkType.WIFI && snap.operatorOrSsid.isNotBlank()) {
             val shouldApply = !overwriteIfBlankOnly || _uiState.value.ssid.isBlank()

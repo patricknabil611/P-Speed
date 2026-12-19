@@ -41,7 +41,10 @@
     <string name="unit_mbs">MB/s</string>
     <string name="unit_ms">ms</string>
     <string name="unit_dbm">%1$d dBm</string>
+    <string name="unit_db">%1$d dB</string>
+    <string name="unit_mbps_int">%1$d Mbps</string>
     <string name="value_placeholder">--</string>
+    <string name="value_not_available">Not available</string>
 
     <string name="network_wifi">Wi-Fi</string>
     <string name="network_5g">5G</string>
@@ -52,11 +55,32 @@
     <string name="network_offline">Offline</string>
     <string name="network_unknown_operator">Unknown network</string>
     <string name="network_wifi_hidden_ssid">Wi-Fi (tap to reveal name)</string>
+    <string name="wifi_name_hidden">Name hidden</string>
+    <string name="action_fix">Fix</string>
     <string name="signal_excellent">Excellent</string>
     <string name="signal_good">Good</string>
     <string name="signal_fair">Fair</string>
+    <string name="signal_poor">Poor</string>
     <string name="signal_weak">Weak</string>
     <string name="signal_unavailable">Signal N/A</string>
+
+    <!-- Signal & Network Details -->
+    <string name="signal_sheet_title">Signal &amp; Network Details</string>
+    <string name="signal_metric_quality">Signal Quality</string>
+    <string name="signal_metric_rsrp">RSRP</string>
+    <string name="signal_metric_rsrq">RSRQ</string>
+    <string name="signal_metric_sinr">SINR</string>
+    <string name="signal_metric_ss_rsrp">SS-RSRP</string>
+    <string name="signal_metric_ss_sinr">SS-SINR</string>
+    <string name="signal_metric_rssi">RSSI</string>
+    <string name="signal_metric_wifi_band">Frequency Band</string>
+    <string name="signal_metric_wifi_channel">Ch</string>
+    <string name="signal_metric_wifi_link_speed">Link Speed</string>
+    <string name="signal_detail_band">Band / Channel</string>
+    <string name="signal_fix_location_permission">Allow Location for Wi-Fi Name &amp; Band</string>
+    <string name="signal_fix_location_settings">Turn On Location</string>
+    <string name="signal_fix_phone_permission">Allow Phone State for 5G Details</string>
+    <string name="location_accuracy_meters">±%1$.0f m</string>
 
     <string name="chart_live_title">Live Throughput</string>
     <string name="chart_waiting_samples">Throughput graph will appear during the test</string>
@@ -76,8 +100,22 @@
 
     <string name="error_no_internet">No active internet connection detected. Check Wi-Fi or mobile data and try again.</string>
     <string name="error_network_changed">Your network connection changed during the test. Please run the test again.</string>
+    <string name="error_backgrounded">Test stopped because P Speed moved to the background. Keep the app open during the test.</string>
     <string name="error_timeout">The server timed out. Please check your connection and try again.</string>
     <string name="error_generic">Unable to complete the test: %1$s</string>
+
+    <!-- Speed Measurement Details -->
+    <string name="speed_details_title">Measurement Details</string>
+    <string name="speed_detail_loaded_latency">Loaded Latency</string>
+    <string name="speed_detail_loaded_dl">Loaded Latency (Download)</string>
+    <string name="speed_detail_loaded_ul">Loaded Latency (Upload)</string>
+    <string name="speed_detail_packet_loss">Packet Loss</string>
+    <string name="speed_detail_duration">Test Length</string>
+    <string name="speed_detail_connections">Parallel Connections</string>
+    <string name="speed_detail_seconds">%1$.1f s</string>
+    <string name="speed_low_confidence_title">Low confidence result</string>
+    <string name="speed_low_confidence_desc">Speed varied significantly or dropped for more than 30% of the test. Try testing again for a steadier reading.</string>
+    <string name="speed_retried_mlab_note">Retried automatically on M-Lab NDT7 after an unusual initial server reading.</string>
 
     <!-- Permissions -->
     <string name="perm_wifi_ssid_title">Show Wi-Fi Network Name</string>
@@ -97,6 +135,12 @@
     <string name="latency_add_platform">Add Platform</string>
     <string name="latency_group_apps">Apps</string>
     <string name="latency_group_games">Android Games</string>
+    <string name="latency_section_games">Games</string>
+    <string name="latency_col_platform">Platform</string>
+    <string name="latency_col_latency">Latency (ms)</string>
+    <string name="latency_col_status">Status</string>
+    <string name="latency_col_outage">Outage</string>
+    <string name="latency_row_actions_hint">Tap any row to retest or remove</string>
     <string name="latency_games_estimate_note">Game latencies measure HTTPS handshake time to official servers and are estimates of real in-game ping.</string>
     <string name="latency_estimate_badge">Estimate</string>
     <string name="latency_samples_info">%1$d samples avg</string>
@@ -104,7 +148,9 @@
     <string name="latency_status_fair">Fair</string>
     <string name="latency_status_poor">Poor</string>
     <string name="latency_status_unreachable">Unreachable from your connection</string>
+    <string name="latency_status_unreachable_short">Unreachable</string>
     <string name="latency_status_idle">Not tested</string>
+    <string name="latency_status_idle_short">—</string>
     <string name="latency_all_down_title">Your internet seems down</string>
     <string name="latency_all_down_desc">None of the tested platforms responded. Check your router, Wi-Fi, or mobile signal.</string>
     <string name="latency_partial_down_title">Some services are unreachable from your connection</string>
@@ -148,6 +194,8 @@
     <string name="history_detail_server">Test Server</string>
     <string name="history_detail_location">GPS Location</string>
     <string name="history_location_not_saved">Not saved</string>
+    <string name="history_network_changed_badge">Network changed</string>
+    <string name="history_network_changed_detail">Network type or active data SIM changed during this test.</string>
     <string name="history_delete_confirm_title">Delete test result?</string>
     <string name="history_delete_confirm_message">This result will be permanently removed from your device.</string>
     <string name="history_share_chooser">Share P Speed Result</string>
@@ -194,7 +242,9 @@
     <string name="about_creator">Created by Patrick Nabil</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_release_notes_title">Release Notes</string>
-    <string name="about_release_notes_body">v26.06.26.0 — Complete Release\n• Multi-connection Cloudflare speed testing with opt-in M-Lab NDT7 fallback, live chart, ping, and jitter\n• Apps &amp; Android Games HTTPS latency checker with Downdetector outage links\n• Video Streaming Test (480p–4K) using Media3 ExoPlayer with quality recommendations\n• Share Wi-Fi by QR with AES-256 on-device encryption, CameraX scanning, and gallery fallback\n• Connected Devices Wi-Fi scanner using ping, TCP, mDNS, and SSDP with unknown device highlights\n• OpenStreetMap Coverage Map with battery-friendly foreground 4G / 5G NSA recording, Points &amp; Grid views, filters, and anonymized export/import\n• Private on-device History with filtering and Text/CSV sharing\n• Full English &amp; Arabic RTL support with Light &amp; Dark themes</string>
+    <string name="about_view_release_notes">View Release Notes</string>
+    <string name="about_release_notes_latest_badge">Current Version</string>
+    <string name="about_release_notes_body">v26.06.26.5 — Signal Strength, Network Type &amp; Location Accuracy\n• Read real mobile signal telemetry from the default data SIM on dual-SIM phones: 4G RSRP/RSRQ/SINR, 5G/5G NSA SS-RSRP/SS-SINR, operator, and band/channel via TelephonyDisplayInfo with 1-second update throttling and \"Not available\" for unreported fields\n• Applied strict dBm quality thresholds (Mobile RSRP &gt; -80 Excellent, -80 to -90 Good, -90 to -100 Fair, &lt; -100 Poor; Wi-Fi RSSI &gt; -50 Excellent, -50 to -60 Good, -60 to -70 Fair, &lt; -70 Poor)\n• Added real Wi-Fi RSSI, 2.4/5/6 GHz band, channel, and link speed, plus \"Name hidden\" with a Fix button when location permission or Location Services is off\n• Upgraded GPS acquisition to Fused Location Provider (high accuracy), saving coordinates with accuracy in meters, rejecting fixes older than 30 seconds or worse than 50 m (waiting up to 10 s), asking for Precise location for the Coverage Map, and stopping updates when screens close\n• Stored signal dBm, quality, network type, operator, band, location, accuracy, and time in History and Coverage Map, and marked results as \"Network changed\" when network type or data SIM changes mid-test\n\nv26.06.26.4 — Speed Test Measurement Accuracy\n• Upgraded Cloudflare download and upload to 6 separate HTTP/1.1 parallel connections with cache-busting, ramping file sizes (10 MB, 25 MB, 100 MB), 12-second phases (ignoring the first 2s slow-start), 200 ms background sampling, and steady-state averaging ignoring the lowest 10% of samples\n• Streamed incompressible random upload payloads over bounded TCP send buffers so upload counts bytes actually transmitted rather than queued in memory\n• Upgraded ping and jitter to 20 reused-connection probes (ignoring the first), reporting median ping, jitter, packet loss, and loaded latency during download and upload\n• Added lowest-latency Cloudflare edge selection with server location display, one-time automatic M-Lab NDT7 retry on unusual results, foreground-only testing with keep-screen-on, Wi-Fi/mobile switch cancellation, low-confidence fluctuation warnings, and full History storage\n\nv26.06.26.3 — Speed Bottom Banner &amp; Compact Latency Table\n• Moved the blue Speed Test banner to a compact two-row bar pinned cleanly above the bottom navigation bar while the gauge starts at the top and all content (including the Live Throughput graph) scrolls above it unobstructed\n• Redesigned the Latency screen as a compact sortable table (Platform, Latency (ms), Status, Outage) with 48dp rows, 13sp row / 12sp header typography, sticky column headers across Apps and Games, colored status dots, outage icon buttons, and tap-to-retest/remove row actions\n\nv26.06.26.2 — Classic Needle Speed Gauge\n• Redesigned the Speed screen meter as a classic 270° Jetpack Compose Canvas needle gauge with rounded thick arc, red tapered needle, center cap, and evenly spaced 0–1000 scale (automatically converted for MB/s)\n• Smooth critically-damped needle motion with Start intro sweep, return-to-zero transition between Download (blue-to-grey gradient) and Upload (red gradient), Reduce Animations support, and a light completion haptic\n• Reorganized the Speed screen to show connection type at the top, the classic needle gauge, Ping / Jitter / Upload cards, and the red-gradient Start / Cancel button\n• Full light/dark theme, responsive sizing, left-to-right gauge orientation in Arabic with translated labels, and screen reader accessibility descriptions\n\nv26.06.26.1 — Startup Crash Fix &amp; Stability\n• Fixed first-open crash on real Android phones caused by oversized density-scaled splash/onboarding bitmaps (moved to drawable-nodpi)\n• Preserved Activity context during live English/Arabic switching with zero restart loops\n• Added PSpeedApplication and a next-launch Crash Recovery screen with Copy and Continue buttons\n• Added DataStore corruption recovery, safe font fallback, lazy screen initialization, and permission-safe async network monitoring\n• Fixed adaptive launcher icon monochrome layer and notification small icon\n\nv26.06.26.0 — First Release\n• Multi-connection Cloudflare speed testing with opt-in M-Lab NDT7 fallback, live chart, ping, and jitter\n• Apps &amp; Android Games HTTPS latency checker with Downdetector outage links\n• Video Streaming Test (480p–4K) using Media3 ExoPlayer with quality recommendations\n• Share Wi-Fi by QR with AES-256 on-device encryption, CameraX scanning, and gallery fallback\n• Connected Devices Wi-Fi scanner using ping, TCP, mDNS, and SSDP with unknown device highlights\n• OpenStreetMap Coverage Map with battery-friendly foreground 4G / 5G NSA recording, Points &amp; Grid views, filters, and anonymized export/import\n• Private on-device History with filtering and Text/CSV sharing\n• Full English &amp; Arabic RTL support with Light &amp; Dark themes</string>
 
     <!-- Navigation (Phase 2) -->
     <string name="nav_tools">Tools</string>
@@ -401,6 +451,8 @@
     <string name="coverage_net_5g_nsa">5G NSA</string>
     <string name="coverage_perm_location_title">Location &amp; Signal Permissions</string>
     <string name="coverage_perm_location_rationale">Coverage recording needs Location permission to place signal readings on the map, Phone State permission to detect 4G / 5G NSA accurately, and Notification permission to display the active recording status with a Stop button.</string>
+    <string name="coverage_precise_location_title">Precise Location Needed</string>
+    <string name="coverage_precise_location_rationale">Coverage Map needs Precise location to record accurate signal points (within 50 m). Only approximate location is currently granted.</string>
     <string name="coverage_perm_location_denied">Location permission is required to record coverage readings. You can still view existing readings or import files from friends.</string>
     <string name="coverage_notif_channel_name">Coverage Recording</string>
     <string name="coverage_notif_channel_desc">Shows when P Speed is actively recording signal coverage readings</string>
@@ -414,12 +466,21 @@
     <!-- Accessibility Content Descriptions -->
     <string name="cd_app_logo">P Speed logo</string>
     <string name="cd_speed_gauge">Animated speed gauge showing %1$s</string>
+    <string name="cd_speed_gauge_detailed">Speed gauge, %1$s: %2$s %3$s</string>
     <string name="cd_signal_strength">Signal strength indicator</string>
     <string name="cd_expand_section">Expand or collapse section</string>
     <string name="cd_delete_item">Delete item</string>
     <string name="cd_share_item">Share item</string>
     <string name="cd_outage_link">Open outage reports</string>
+    <string name="cd_sort_column">Sort by %1$s</string>
     <string name="cd_refresh_network">Refresh network details</string>
     <string name="cd_onboarding_art">Onboarding illustration</string>
     <string name="cd_empty_history">Empty history illustration</string>
+
+    <!-- Crash Recovery Screen -->
+    <string name="crash_report_title">P Speed closed unexpectedly</string>
+    <string name="crash_report_subtitle">The error details from the last session were saved below. You can copy them to share, or tap Continue to open P Speed normally.</string>
+    <string name="crash_report_copy">Copy</string>
+    <string name="crash_report_copied">Copied</string>
+    <string name="crash_report_continue">Continue</string>
 </resources>

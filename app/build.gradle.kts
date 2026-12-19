@@ -1,4 +1,16 @@
 import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
+import java.util.Properties
+
+val versionPropsFile = rootProject.file("version.properties")
+val versionProps = Properties().apply {
+  if (versionPropsFile.exists()) {
+    versionPropsFile.inputStream().use { load(it) }
+  }
+}
+val appVersionBase = versionProps.getProperty("VERSION_BASE", "26.06.26")
+val appVersionBuild = versionProps.getProperty("VERSION_BUILD", "0").toIntOrNull() ?: 0
+val appVersionCode = versionProps.getProperty("VERSION_CODE", "1").toIntOrNull() ?: 1
+val appVersionName = "$appVersionBase.$appVersionBuild"
 
 plugins {
   alias(libs.plugins.android.application)
@@ -16,8 +28,8 @@ android {
     applicationId = "com.patricknabil.pspeed"
     minSdk = 29
     targetSdk = 36
-    versionCode = 1
-    versionName = "26.06.26.0"
+    versionCode = appVersionCode
+    versionName = appVersionName
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -67,6 +79,11 @@ android {
   dependenciesInfo {
     includeInApk = false
     includeInBundle = true
+  }
+  packaging {
+    dex {
+      useLegacyPackaging = true
+    }
   }
 }
 
@@ -130,7 +147,7 @@ dependencies {
   // implementation(libs.logging.interceptor)
   // implementation(libs.moshi.kotlin)
   implementation(libs.okhttp)
-  // implementation(libs.play.services.location)
+  implementation(libs.play.services.location)
   // implementation(libs.retrofit)
   testImplementation(libs.androidx.compose.ui.test.junit4)
   testImplementation(libs.androidx.core)
@@ -149,9 +166,30 @@ dependencies {
   // "ksp"(libs.moshi.kotlin.codegen)
 }
 
+tasks.register("bumpVersion") {
+  val propsFile = rootProject.layout.projectDirectory.file("version.properties").asFile
+  doLast {
+    val props = Properties()
+    if (propsFile.exists()) {
+      propsFile.inputStream().use { props.load(it) }
+    }
+    val base = props.getProperty("VERSION_BASE", "26.06.26")
+    val nextBuild = (props.getProperty("VERSION_BUILD", "0").toIntOrNull() ?: 0) + 1
+    val nextCode = (props.getProperty("VERSION_CODE", "1").toIntOrNull() ?: 1) + 1
+    propsFile.writeText(
+      "VERSION_BASE=$base\nVERSION_BUILD=$nextBuild\nVERSION_CODE=$nextCode\n"
+    )
+    println("Updated P Speed version to $base.$nextBuild (versionCode=$nextCode)")
+  }
+}
+
 tasks.register<Copy>("exportVersionedApk") {
   dependsOn("assembleDebug")
-  val versionLabel = android.defaultConfig.versionName ?: "26.06.26.0"
+  val versionLabel = appVersionName
+  val apksDir = rootProject.layout.projectDirectory.dir("APKs").asFile
+  doFirst {
+    apksDir.listFiles { file -> file.isFile && file.name.endsWith(".apk") }?.forEach { it.delete() }
+  }
   from(layout.buildDirectory.file("outputs/apk/debug/app-debug.apk"))
   into(rootProject.layout.projectDirectory.dir("APKs"))
   rename { "P Speed ${versionLabel}.apk" }

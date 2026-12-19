@@ -41,7 +41,10 @@
     <string name="unit_mbs">ميغابايت/ث</string>
     <string name="unit_ms">مللي ث</string>
     <string name="unit_dbm">%1$d dBm</string>
+    <string name="unit_db">%1$d ديسيبل</string>
+    <string name="unit_mbps_int">%1$d ميغابت/ث</string>
     <string name="value_placeholder">--</string>
+    <string name="value_not_available">غير متوفر</string>
 
     <string name="network_wifi">واي فاي</string>
     <string name="network_5g">5G</string>
@@ -52,11 +55,32 @@
     <string name="network_offline">غير متصل</string>
     <string name="network_unknown_operator">شبكة غير معروفة</string>
     <string name="network_wifi_hidden_ssid">واي فاي (اضغط لإظهار الاسم)</string>
+    <string name="wifi_name_hidden">الاسم مخفي</string>
+    <string name="action_fix">إصلاح</string>
     <string name="signal_excellent">ممتازة</string>
     <string name="signal_good">جيدة</string>
     <string name="signal_fair">متوسطة</string>
+    <string name="signal_poor">ضعيفة</string>
     <string name="signal_weak">ضعيفة</string>
     <string name="signal_unavailable">الإشارة غير متوفرة</string>
+
+    <!-- Signal & Network Details -->
+    <string name="signal_sheet_title">تفاصيل الإشارة والشبكة</string>
+    <string name="signal_metric_quality">جودة الإشارة</string>
+    <string name="signal_metric_rsrp">RSRP</string>
+    <string name="signal_metric_rsrq">RSRQ</string>
+    <string name="signal_metric_sinr">SINR</string>
+    <string name="signal_metric_ss_rsrp">SS-RSRP</string>
+    <string name="signal_metric_ss_sinr">SS-SINR</string>
+    <string name="signal_metric_rssi">RSSI</string>
+    <string name="signal_metric_wifi_band">نطاق التردد</string>
+    <string name="signal_metric_wifi_channel">قناة</string>
+    <string name="signal_metric_wifi_link_speed">سرعة الرابط</string>
+    <string name="signal_detail_band">النطاق / القناة</string>
+    <string name="signal_fix_location_permission">السماح بالموقع لاسم الواي فاي والنطاق</string>
+    <string name="signal_fix_location_settings">تشغيل الموقع</string>
+    <string name="signal_fix_phone_permission">السماح بحالة الهاتف لتفاصيل 5G</string>
+    <string name="location_accuracy_meters">±%1$.0f م</string>
 
     <string name="chart_live_title">الرسم البياني المباشر</string>
     <string name="chart_waiting_samples">سيظهر الرسم البياني للسرعة أثناء الاختبار</string>
@@ -76,8 +100,22 @@
 
     <string name="error_no_internet">لا يوجد اتصال نشط بالإنترنت. تحقق من الواي فاي أو بيانات الجوال وحاول مجدداً.</string>
     <string name="error_network_changed">تغيّر اتصال الشبكة أثناء الاختبار. يرجى إعادة المحاولة.</string>
+    <string name="error_backgrounded">توقف الاختبار لأن P Speed انتقل إلى الخلفية. أبقِ التطبيق مفتوحاً أثناء الاختبار.</string>
     <string name="error_timeout">انتهت مهلة الاتصال بالخادم. تحقق من اتصالك وحاول مرة أخرى.</string>
     <string name="error_generic">تعذّر إكمال الاختبار: %1$s</string>
+
+    <!-- Speed Measurement Details -->
+    <string name="speed_details_title">تفاصيل القياس</string>
+    <string name="speed_detail_loaded_latency">الاستجابة تحت الضغط</string>
+    <string name="speed_detail_loaded_dl">الاستجابة أثناء التنزيل</string>
+    <string name="speed_detail_loaded_ul">الاستجابة أثناء الرفع</string>
+    <string name="speed_detail_packet_loss">فقدان الحزم</string>
+    <string name="speed_detail_duration">مدة الاختبار</string>
+    <string name="speed_detail_connections">الاتصالات المتوازية</string>
+    <string name="speed_detail_seconds">%1$.1f ث</string>
+    <string name="speed_low_confidence_title">نتيجة منخفضة الثقة</string>
+    <string name="speed_low_confidence_desc">تقلّبت السرعة بشكل ملحوظ أو انخفضت لأكثر من 30% من مدة الاختبار. يُفضّل إعادة الاختبار لقراءة أكثر ثباتاً.</string>
+    <string name="speed_retried_mlab_note">أُعيد الاختبار تلقائياً عبر M-Lab NDT7 بعد قراءة غير معتادة من الخادم الأول.</string>
 
     <!-- Permissions -->
     <string name="perm_wifi_ssid_title">إظهار اسم شبكة الواي فاي</string>
@@ -97,6 +135,12 @@
     <string name="latency_add_platform">إضافة منصة</string>
     <string name="latency_group_apps">التطبيقات</string>
     <string name="latency_group_games">ألعاب أندرويد</string>
+    <string name="latency_section_games">الألعاب</string>
+    <string name="latency_col_platform">المنصة</string>
+    <string name="latency_col_latency">الاستجابة (ms)</string>
+    <string name="latency_col_status">الحالة</string>
+    <string name="latency_col_outage">الأعطال</string>
+    <string name="latency_row_actions_hint">اضغط على أي صف لإعادة الفحص أو الحذف</string>
     <string name="latency_games_estimate_note">تقيس استجابة الألعاب زمن مصافحة HTTPS للخوادم الرسمية وتُعد تقديراً لبنغ اللعب الفعلي.</string>
     <string name="latency_estimate_badge">تقديري</string>
     <string name="latency_samples_info">متوسط %1$d عينات</string>
@@ -104,7 +148,9 @@
     <string name="latency_status_fair">متوسط</string>
     <string name="latency_status_poor">ضعيف</string>
     <string name="latency_status_unreachable">تعذّر الوصول من اتصالك</string>
+    <string name="latency_status_unreachable_short">غير متاح</string>
     <string name="latency_status_idle">لم يُفحص بعد</string>
+    <string name="latency_status_idle_short">—</string>
     <string name="latency_all_down_title">يبدو أن الإنترنت منقطع لديك</string>
     <string name="latency_all_down_desc">لم تستجب أي من المنصات المختبرة. تحقق من جهاز التوجيه أو الواي فاي أو إشارة الجوال.</string>
     <string name="latency_partial_down_title">تعذّر الوصول لبعض الخدمات من اتصالك</string>
@@ -148,6 +194,8 @@
     <string name="history_detail_server">خادم الاختبار</string>
     <string name="history_detail_location">موقع GPS</string>
     <string name="history_location_not_saved">غير محفوظ</string>
+    <string name="history_network_changed_badge">تغيّرت الشبكة</string>
+    <string name="history_network_changed_detail">تغيّر نوع الشبكة أو شريحة البيانات النشطة أثناء هذا الاختبار.</string>
     <string name="history_delete_confirm_title">حذف نتيجة الاختبار؟</string>
     <string name="history_delete_confirm_message">سيتم حذف هذه النتيجة نهائياً من جهازك.</string>
     <string name="history_share_chooser">مشاركة نتيجة P Speed</string>
@@ -194,7 +242,9 @@
     <string name="about_creator">من تطوير باتريك نبيل (Patrick Nabil)</string>
     <string name="about_version">الإصدار %1$s</string>
     <string name="about_release_notes_title">ملاحظات الإصدار</string>
-    <string name="about_release_notes_body">الإصدار 26.06.26.0 — الإصدار الكامل\n• اختبار سرعة Cloudflare متعدد الاتصالات مع بديل M-Lab NDT7 والرسم البياني المباشر والبنغ والتذبذب\n• فاحص استجابة HTTPS للتطبيقات وألعاب أندرويد مع روابط Downdetector\n• اختبار بث الفيديو (480p حتى 4K) عبر Media3 ExoPlayer مع توصية الجودة المناسبة\n• مشاركة الواي فاي برمز QR مع تشفير AES-256 محلي وماسح CameraX ودعم المعرض\n• فاحص الأجهزة المتصلة على الواي فاي عبر ping وTCP وmDNS وSSDP مع تمييز الأجهزة غير المعروفة\n• خريطة التغطية عبر OpenStreetMap مع تسجيل موفّر للبطارية في المقدمة لشبكات 4G و5G NSA وعرض النقاط والمربعات وتصدير/استيراد مجهّل\n• سجل محلي خاص مع التصفية والمشاركة كنص وCSV\n• دعم كامل للغتين العربية والإنجليزية واتجاه RTL مع الوضعين الفاتح والداكن</string>
+    <string name="about_view_release_notes">عرض ملاحظات الإصدار</string>
+    <string name="about_release_notes_latest_badge">الإصدار الحالي</string>
+    <string name="about_release_notes_body">الإصدار 26.06.26.5 — دقة قوة الإشارة ونوع الشبكة والموقع\n• قراءة قيم إشارة الجوال الحقيقية من شريحة البيانات الافتراضية في الهواتف ثنائية الشريحة: RSRP وRSRQ وSINR لشبكات 4G، وSS-RSRP وSS-SINR لشبكات 5G و5G NSA عبر TelephonyDisplayInfo، مع اسم المشغّل والنطاق/القناة وتحديث بحد أقصى مرة في الثانية وعرض \"غير متوفر\" لأي قيمة لا يوفّرها الهاتف\n• تطبيق تصنيف دقيق للجودة بوحدة dBm (للجوال RSRP: أعلى من -80 ممتازة، -80 إلى -90 جيدة، -90 إلى -100 متوسطة، أقل من -100 ضعيفة؛ وللواي فاي RSSI: أعلى من -50 ممتازة، -50 إلى -60 جيدة، -60 إلى -70 متوسطة، أقل من -70 ضعيفة)\n• عرض تفاصيل الواي فاي الحقيقية: RSSI ونطاق التردد (2.4 / 5 / 6 GHz) والقناة وسرعة الرابط، وإظهار \"الاسم مخفي\" مع زر \"إصلاح\" عند غياب إذن الموقع أو إيقاف خدمات الموقع\n• ترقية قراءة الموقع إلى Fused Location Provider بدقة عالية مع حفظ الدقة بالأمتار ورفض القراءات الأقدم من 30 ثانية أو الأسوأ من 50 متراً والانتظار حتى 10 ثوانٍ، وطلب الموقع الدقيق لخريطة التغطية وإيقاف التحديثات فور إغلاق الشاشة\n• حفظ قوة الإشارة والجودة ونوع الشبكة والمشغّل والنطاق والموقع والدقة والوقت في السجل وخريطة التغطية، ووسم النتيجة بـ \"تغيّرت الشبكة\" إذا تبدّل نوع الشبكة أو شريحة البيانات أثناء الاختبار\n\nالإصدار 26.06.26.4 — دقة قياس اختبار السرعة\n• ترقية التنزيل والرفع عبر Cloudflare إلى 6 اتصالات HTTP/1.1 متوازية ومنفصلة مع منع التخزين المؤقت، وأحجام ملفات متدرجة (10 ثم 25 ثم 100 ميغابايت)، ومدة 12 ثانية لكل مرحلة مع تجاهل أول ثانيتين وأخذ عينات كل 200 مللي ثانية وحساب المتوسط النهائي بتجاهل أقل 10% من العينات\n• بث بيانات عشوائية غير قابلة للضغط في الرفع عبر مخازن إرسال محدودة لاحتساب البايتات المرسلة فعلياً فقط\n• ترقية البنغ والتذبذب إلى 20 عينة على اتصال مُعاد استخدامه مع تجاهل الأولى، وعرض الوسيط والتذبذب وفقدان الحزم والاستجابة تحت الضغط أثناء التنزيل والرفع\n• اختيار أقل خادم Cloudflare استجابةً وعرض موقعه، وإعادة المحاولة تلقائياً مرة واحدة على M-Lab NDT7 عند النتائج غير المعتادة، وتشغيل الاختبار في المقدمة فقط مع إبقاء الشاشة مضاءة، وإيقاف الاختبار عند تغيّر الشبكة، وإظهار ملاحظة انخفاض الثقة، وحفظ التفاصيل كاملة في السجل\n\nالإصدار 26.06.26.3 — شريط السرعة السفلي وجدول الاستجابة المدمج\n• نقل شريط اختبار السرعة الأزرق إلى شريط مدمج من صفّين ثابت أعلى شريط التنقل السفلي، مع بدء الشاشة مباشرةً ببطاقة العدّاد وتمرير جميع العناصر بما فيها الرسم البياني المباشر دون أي حجب\n• إعادة تصميم شاشة الاستجابة كجدول مدمج قابل للفرز (المنصة، الاستجابة، الحالة، الأعطال) بصفوف ارتفاعها 48dp وعناوين أعمدة ثابتة أثناء التمرير لقسمي التطبيقات والألعاب ونقطة حالة ملونة وأيقونة الأعطال وقائمة إعادة الفحص والحذف\n\nالإصدار 26.06.26.2 — عدّاد السرعة الكلاسيكي بالإبرة\n• إعادة تصميم عدّاد شاشة السرعة كعدّاد كلاسيكي بزاوية 270 درجة مرسوم بـ Jetpack Compose Canvas مع قوس سميك مستدير وإبرة حمراء وغطاء مركزي ومقياس متساوي التوزيع (0 إلى 1000) يُحوَّل تلقائياً عند اختيار MB/s\n• حركة سلسة للإبرة دون قفز أو اهتزاز، مع مسح افتتاحي عند البدء وعودة إلى الصفر بين التنزيل (تدرج أزرق إلى رمادي) والرفع (تدرج أحمر)، مع احترام خيار تقليل الحركات واهتزاز خفيف عند اكتمال الاختبار\n• ترتيب شاشة السرعة لعرض نوع الاتصال في الأعلى، ثم العدّاد، ثم بطاقات البنغ والتذبذب والرفع، ثم زر البدء/الإلغاء بتدرج أحمر\n• دعم كامل للوضعين الفاتح والداكن والشاشات الصغيرة والكبيرة مع إبقاء اتجاه العدّاد من اليسار إلى اليمين بالعربية ووصف لقارئ الشاشة\n\nالإصدار 26.06.26.1 — إصلاح تعطل الفتح الأول والاستقرار\n• إصلاح تعطل التطبيق عند الفتح الأول على الهواتف الحقيقية بسبب تضخيم صور البداية والترحيب حسب كثافة الشاشة (نقلها إلى drawable-nodpi)\n• الحفاظ على سياق النشاط أثناء التبديل الفوري بين العربية والإنجليزية بدون إعادة تشغيل\n• إضافة PSpeedApplication وشاشة استرداد الأعطال عند الفتح التالي مع زري نسخ ومتابعة\n• إضافة معالجة تلف الإعدادات وخط بديل آمن وتهيئة كسولة للشاشات ومراقبة شبكة غير متزامنة ومقيّدة بالأذونات\n• إصلاح طبقة الأيقونة التكيفية وأيقونة إشعار تسجيل التغطية\n\nالإصدار 26.06.26.0 — الإصدار الأول\n• اختبار سرعة Cloudflare متعدد الاتصالات مع بديل M-Lab NDT7 والرسم البياني المباشر والبنغ والتذبذب\n• فاحص استجابة HTTPS للتطبيقات وألعاب أندرويد مع روابط Downdetector\n• اختبار بث الفيديو (480p حتى 4K) عبر Media3 ExoPlayer مع توصية الجودة المناسبة\n• مشاركة الواي فاي برمز QR مع تشفير AES-256 محلي وماسح CameraX ودعم المعرض\n• فاحص الأجهزة المتصلة على الواي فاي عبر ping وTCP وmDNS وSSDP مع تمييز الأجهزة غير المعروفة\n• خريطة التغطية عبر OpenStreetMap مع تسجيل موفّر للبطارية في المقدمة لشبكات 4G و5G NSA وعرض النقاط والمربعات وتصدير/استيراد مجهّل\n• سجل محلي خاص مع التصفية والمشاركة كنص وCSV\n• دعم كامل للغتين العربية والإنجليزية واتجاه RTL مع الوضعين الفاتح والداكن</string>
 
     <!-- Navigation (Phase 2) -->
     <string name="nav_tools">الأدوات</string>
@@ -401,6 +451,8 @@
     <string name="coverage_net_5g_nsa">5G NSA</string>
     <string name="coverage_perm_location_title">أذونات الموقع والإشارة</string>
     <string name="coverage_perm_location_rationale">يحتاج تسجيل التغطية إلى إذن الموقع لوضع قراءات الإشارة على الخريطة، وإذن حالة الهاتف لاكتشاف 4G و5G NSA بدقة، وإذن الإشعارات لإظهار حالة التسجيل وزر الإيقاف.</string>
+    <string name="coverage_precise_location_title">مطلوب موقع دقيق</string>
+    <string name="coverage_precise_location_rationale">تحتاج خريطة التغطية إلى إذن الموقع الدقيق لتسجيل نقاط الإشارة بدقة (ضمن 50 متراً). الإذن الممنوح حالياً للموقع التقريبي فقط.</string>
     <string name="coverage_perm_location_denied">إذن الموقع مطلوب لتسجيل قراءات التغطية. لا يزال بإمكانك عرض القراءات الحالية أو استيراد ملفات من الأصدقاء.</string>
     <string name="coverage_notif_channel_name">تسجيل التغطية</string>
     <string name="coverage_notif_channel_desc">يعرض إشعاراً عندما يسجّل P Speed قراءات تغطية الإشارة</string>
@@ -414,12 +466,21 @@
     <!-- Accessibility Content Descriptions -->
     <string name="cd_app_logo">شعار P Speed</string>
     <string name="cd_speed_gauge">مقياس السرعة المتحرك يعرض %1$s</string>
+    <string name="cd_speed_gauge_detailed">عدّاد السرعة، %1$s: %2$s %3$s</string>
     <string name="cd_signal_strength">مؤشر قوة الإشارة</string>
     <string name="cd_expand_section">توسيع أو طي القسم</string>
     <string name="cd_delete_item">حذف العنصر</string>
     <string name="cd_share_item">مشاركة العنصر</string>
     <string name="cd_outage_link">فتح تقارير الأعطال</string>
+    <string name="cd_sort_column">ترتيب حسب %1$s</string>
     <string name="cd_refresh_network">تحديث تفاصيل الشبكة</string>
     <string name="cd_onboarding_art">رسم توضيحي للترحيب</string>
     <string name="cd_empty_history">رسم توضيحي للسجل الفارغ</string>
+
+    <!-- Crash Recovery Screen -->
+    <string name="crash_report_title">أُغلق P Speed بشكل غير متوقع</string>
+    <string name="crash_report_subtitle">تم حفظ تفاصيل الخطأ من الجلسة السابقة أدناه. يمكنك نسخها لمشاركتها أو الضغط على متابعة لفتح التطبيق بشكل طبيعي.</string>
+    <string name="crash_report_copy">نسخ</string>
+    <string name="crash_report_copied">تم النسخ</string>
+    <string name="crash_report_continue">متابعة</string>
 </resources>

@@ -140,7 +140,9 @@ class ConnectedDevicesViewModel(
         viewModelScope.launch {
             networkMonitor.snapshot.collect { snapshot ->
                 if (snapshot.isConnected && snapshot.type == NetworkType.WIFI) {
-                    val info = scannerEngine.readActiveWifiSubnet()
+                    val info = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        scannerEngine.readActiveWifiSubnet()
+                    }
                     if (info != null) {
                         val previousKey = activeSubnetKey.value
                         activeSubnetKey.value = info.subnetKey
@@ -195,33 +197,35 @@ class ConnectedDevicesViewModel(
             return
         }
 
-        val subnet = scannerEngine.readActiveWifiSubnet()
-        if (subnet == null) {
+        scanJob?.cancel()
+        scanJob = viewModelScope.launch {
+            val subnet = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                scannerEngine.readActiveWifiSubnet()
+            }
+            if (subnet == null) {
+                rawState.update {
+                    it.copy(
+                        phase = LanScanPhase.ERROR,
+                        isListeningDiscovery = false
+                    )
+                }
+                return@launch
+            }
+
+            activeSubnetKey.value = subnet.subnetKey
+
             rawState.update {
                 it.copy(
-                    phase = LanScanPhase.ERROR,
-                    isListeningDiscovery = false
+                    subnet = subnet,
+                    phase = LanScanPhase.SCANNING,
+                    scannedHosts = 0,
+                    totalHosts = subnet.hostIps.size,
+                    isListeningDiscovery = true,
+                    discovered = emptyList(),
+                    permissionDenied = false
                 )
             }
-            return
-        }
 
-        activeSubnetKey.value = subnet.subnetKey
-        scanJob?.cancel()
-
-        rawState.update {
-            it.copy(
-                subnet = subnet,
-                phase = LanScanPhase.SCANNING,
-                scannedHosts = 0,
-                totalHosts = subnet.hostIps.size,
-                isListeningDiscovery = true,
-                discovered = emptyList(),
-                permissionDenied = false
-            )
-        }
-
-        scanJob = viewModelScope.launch {
             try {
                 scannerEngine.scanSubnet(subnet).collect { update ->
                     rawState.update { current ->

@@ -1,5 +1,6 @@
 package com.example.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -25,7 +26,10 @@ data class CoverageReadingEntity(
     val isImported: Boolean = false,
     val downloadMbps: Double? = null,
     val uploadMbps: Double? = null,
-    val pingMs: Double? = null
+    val pingMs: Double? = null,
+    @ColumnInfo(defaultValue = "''") val signalQuality: String = "",
+    @ColumnInfo(defaultValue = "''") val signalBand: String = "",
+    val locationAccuracyMeters: Float? = null
 ) {
     companion object {
         /**

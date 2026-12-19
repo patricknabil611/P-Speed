@@ -3,7 +3,9 @@ package com.example.ui.theme
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.res.AssetManager
 import android.content.res.Configuration
+import android.content.res.Resources
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -97,6 +99,19 @@ data class PSpeedUiConfig(
 
 val LocalPSpeedUiConfig = staticCompositionLocalOf { PSpeedUiConfig() }
 
+/**
+ * Wraps the Activity context so Compose string resources resolve in the selected
+ * language without restarting the Activity, while preserving Activity identity,
+ * theme, window token, and startActivity() behavior.
+ */
+private class LocalizedActivityContextWrapper(
+    base: Context,
+    private val localizedResources: Resources
+) : ContextWrapper(base) {
+    override fun getResources(): Resources = localizedResources
+    override fun getAssets(): AssetManager = localizedResources.assets
+}
+
 @Composable
 fun PSpeedTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -114,25 +129,31 @@ fun PSpeedTheme(
 
     val colorScheme = if (isDark) PSpeedDarkColorScheme else PSpeedLightColorScheme
     val isArabic = language == AppLanguage.ARABIC
-    val typography = remember(isArabic, textSize) {
-        buildPSpeedTypography(isArabic = isArabic, scale = textSize.scaleFactor)
+    val baseContext = LocalContext.current
+    val typography = remember(baseContext, isArabic, textSize) {
+        buildPSpeedTypography(
+            isArabic = isArabic,
+            scale = textSize.scaleFactor,
+            context = baseContext
+        )
     }
 
-    val baseContext = LocalContext.current
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
-            val activity = baseContext.findActivity()
-            activity?.window?.let { window ->
-                val controller = WindowCompat.getInsetsController(window, view)
-                controller.isAppearanceLightStatusBars = !isDark
-                controller.isAppearanceLightNavigationBars = !isDark
+            runCatching {
+                val activity = baseContext.findActivity()
+                activity?.window?.let { window ->
+                    val controller = WindowCompat.getInsetsController(window, view)
+                    controller.isAppearanceLightStatusBars = !isDark
+                    controller.isAppearanceLightNavigationBars = !isDark
+                }
             }
         }
     }
 
     val baseConfig = LocalConfiguration.current
-    val locale = remember(language) { Locale(language.code) }
+    val locale = remember(language) { Locale.forLanguageTag(language.code) }
     val localizedConfig = remember(baseConfig, locale) {
         Configuration(baseConfig).apply {
             setLocale(locale)
@@ -140,7 +161,10 @@ fun PSpeedTheme(
         }
     }
     val localizedContext = remember(baseContext, localizedConfig) {
-        baseContext.createConfigurationContext(localizedConfig)
+        runCatching {
+            val configContext = baseContext.createConfigurationContext(localizedConfig)
+            LocalizedActivityContextWrapper(baseContext, configContext.resources)
+        }.getOrDefault(baseContext)
     }
     val layoutDirection = if (isArabic) LayoutDirection.Rtl else LayoutDirection.Ltr
 

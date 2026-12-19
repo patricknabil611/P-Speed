@@ -101,10 +101,12 @@ class HistoryViewModel(
     private fun matchesNetworkFilter(networkType: String, filter: HistoryFilter): Boolean = when (filter) {
         HistoryFilter.ALL -> true
         HistoryFilter.WIFI -> networkType.equals(NetworkType.WIFI.storageKey, true)
-        HistoryFilter.FIVE_G -> networkType.equals(NetworkType.FIVE_G.storageKey, true)
+        HistoryFilter.FIVE_G -> networkType.equals(NetworkType.FIVE_G.storageKey, true) ||
+            networkType.equals(NetworkType.FIVE_G_NSA.storageKey, true)
         HistoryFilter.FOUR_G -> networkType.equals(NetworkType.FOUR_G.storageKey, true)
         HistoryFilter.OTHER -> !networkType.equals(NetworkType.WIFI.storageKey, true) &&
             !networkType.equals(NetworkType.FIVE_G.storageKey, true) &&
+            !networkType.equals(NetworkType.FIVE_G_NSA.storageKey, true) &&
             !networkType.equals(NetworkType.FOUR_G.storageKey, true)
     }
 }

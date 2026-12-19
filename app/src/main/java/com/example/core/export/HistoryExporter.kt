@@ -29,20 +29,61 @@ object HistoryExporter {
             context.getString(R.string.unit_mbs)
         }
         val locationStr = if (item.latitude != null && item.longitude != null) {
-            String.format(Locale.US, "%.5f, %.5f", item.latitude, item.longitude)
+            val coords = String.format(Locale.US, "%.5f, %.5f", item.latitude, item.longitude)
+            val acc = item.locationAccuracyMeters?.let {
+                " (±${String.format(Locale.US, "%.0f", it)} m)"
+            }.orEmpty()
+            coords + acc
         } else {
             context.getString(R.string.history_location_not_saved)
         }
-        val signalStr = item.signalDbm?.let { "${it} dBm" } ?: context.getString(R.string.signal_unavailable)
+        val signalStr = buildString {
+            val dbm = item.signalDbm?.let { "${it} dBm" }
+            val qual = item.signalQuality.takeIf { it.isNotBlank() && !it.equals("UNAVAILABLE", true) }
+            when {
+                dbm != null && qual != null -> append("$dbm ($qual)")
+                dbm != null -> append(dbm)
+                else -> append(context.getString(R.string.value_not_available))
+            }
+        }
+        val serverStr = if (item.serverLocation.isNotBlank()) {
+            "${item.serverProvider} (${item.serverLocation})"
+        } else {
+            item.serverProvider
+        }
 
         return buildString {
             appendLine("P Speed — ${formatDate(item.timestampMillis)}")
-            appendLine("${context.getString(R.string.history_detail_network)}: ${item.networkType} (${item.operatorName.ifBlank { "-" }})")
+            appendLine("${context.getString(R.string.history_detail_network)}: ${item.networkType} (${item.operatorName.ifBlank { context.getString(R.string.value_not_available) }})")
+            if (item.networkChanged) {
+                appendLine(context.getString(R.string.history_network_changed_badge))
+            }
             appendLine("${context.getString(R.string.metric_download)}: ${unit.formatValue(item.downloadMbps)} $unitLabel")
             appendLine("${context.getString(R.string.metric_upload)}: ${unit.formatValue(item.uploadMbps)} $unitLabel")
             appendLine("${context.getString(R.string.metric_ping)}: ${String.format(Locale.US, "%.1f", item.pingMs)} ms | ${context.getString(R.string.metric_jitter)}: ${String.format(Locale.US, "%.1f", item.jitterMs)} ms")
+            if (item.packetLossPercent != null) {
+                appendLine("${context.getString(R.string.speed_detail_packet_loss)}: ${String.format(Locale.US, "%.1f%%", item.packetLossPercent)}")
+            }
+            if (item.downloadLoadedPingMs != null || item.uploadLoadedPingMs != null) {
+                val dlStr = item.downloadLoadedPingMs?.let { "${String.format(Locale.US, "%.1f", it)} ms" } ?: "-"
+                val ulStr = item.uploadLoadedPingMs?.let { "${String.format(Locale.US, "%.1f", it)} ms" } ?: "-"
+                appendLine("${context.getString(R.string.speed_detail_loaded_latency)}: DL $dlStr / UL $ulStr")
+            }
+            if (item.durationMillis > 0L) {
+                val sec = item.durationMillis / 1000.0
+                appendLine("${context.getString(R.string.speed_detail_duration)}: ${String.format(Locale.US, "%.1fs", sec)}")
+            }
+            if (item.connectionCount > 0) {
+                appendLine("${context.getString(R.string.speed_detail_connections)}: ${item.connectionCount}")
+            }
+            if (item.isLowConfidence) {
+                appendLine(context.getString(R.string.speed_low_confidence_title))
+            }
             appendLine("${context.getString(R.string.history_detail_signal)}: $signalStr")
-            appendLine("${context.getString(R.string.history_detail_server)}: ${item.serverProvider}")
+            if (item.signalBand.isNotBlank()) {
+                appendLine("${context.getString(R.string.signal_detail_band)}: ${item.signalBand}")
+            }
+            appendLine("${context.getString(R.string.history_detail_server)}: $serverStr")
             append("${context.getString(R.string.history_detail_location)}: $locationStr")
         }
     }
@@ -56,20 +97,31 @@ object HistoryExporter {
     }
 
     fun buildCsvContent(items: List<SpeedTestResultEntity>): String {
-        val header = "date_time,network_type,operator,signal_dbm,download_mbps,upload_mbps,ping_ms,jitter_ms,server,latitude,longitude"
+        val header = "date_time,network_type,operator,signal_dbm,signal_quality,signal_band,download_mbps,upload_mbps,ping_ms,jitter_ms,packet_loss_pct,dl_loaded_ping_ms,ul_loaded_ping_ms,duration_ms,connections,low_confidence,network_changed,server,server_location,latitude,longitude,location_accuracy_m"
         val rows = items.map { item ->
             listOf(
                 csvEscape(formatDate(item.timestampMillis)),
                 csvEscape(item.networkType),
                 csvEscape(item.operatorName),
                 item.signalDbm?.toString() ?: "",
+                csvEscape(item.signalQuality),
+                csvEscape(item.signalBand),
                 String.format(Locale.US, "%.2f", item.downloadMbps),
                 String.format(Locale.US, "%.2f", item.uploadMbps),
                 String.format(Locale.US, "%.2f", item.pingMs),
                 String.format(Locale.US, "%.2f", item.jitterMs),
+                item.packetLossPercent?.let { String.format(Locale.US, "%.1f", it) } ?: "",
+                item.downloadLoadedPingMs?.let { String.format(Locale.US, "%.1f", it) } ?: "",
+                item.uploadLoadedPingMs?.let { String.format(Locale.US, "%.1f", it) } ?: "",
+                if (item.durationMillis > 0L) item.durationMillis.toString() else "",
+                if (item.connectionCount > 0) item.connectionCount.toString() else "",
+                item.isLowConfidence.toString(),
+                item.networkChanged.toString(),
                 csvEscape(item.serverProvider),
+                csvEscape(item.serverLocation),
                 item.latitude?.let { String.format(Locale.US, "%.6f", it) } ?: "",
-                item.longitude?.let { String.format(Locale.US, "%.6f", it) } ?: ""
+                item.longitude?.let { String.format(Locale.US, "%.6f", it) } ?: "",
+                item.locationAccuracyMeters?.let { String.format(Locale.US, "%.1f", it) } ?: ""
             ).joinToString(",")
         }
         return (listOf(header) + rows).joinToString("\n")

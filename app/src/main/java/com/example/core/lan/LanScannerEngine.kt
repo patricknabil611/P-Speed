@@ -55,22 +55,32 @@ import java.util.concurrent.atomic.AtomicInteger
  */
 class LanScannerEngine(private val context: Context) {
 
-    private val connectivityManager =
-        context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-    private val wifiManager =
-        context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
-    private val nsdManager =
-        context.getSystemService(Context.NSD_SERVICE) as? NsdManager
+    private val connectivityManager: ConnectivityManager? by lazy {
+        runCatching {
+            context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+        }.getOrNull()
+    }
+    private val wifiManager: WifiManager? by lazy {
+        runCatching {
+            context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+        }.getOrNull()
+    }
+    private val nsdManager: NsdManager? by lazy {
+        runCatching {
+            context.applicationContext.getSystemService(Context.NSD_SERVICE) as? NsdManager
+        }.getOrNull()
+    }
 
     @SuppressLint("MissingPermission")
     @Suppress("DEPRECATION")
-    fun readActiveWifiSubnet(): SubnetInfo? {
-        val activeNetwork = runCatching { connectivityManager.activeNetwork }.getOrNull() ?: return null
-        val caps = runCatching { connectivityManager.getNetworkCapabilities(activeNetwork) }.getOrNull()
-            ?: return null
-        if (!caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) return null
+    fun readActiveWifiSubnet(): SubnetInfo? = runCatching {
+        val cm = connectivityManager ?: return@runCatching null
+        val activeNetwork = runCatching { cm.activeNetwork }.getOrNull() ?: return@runCatching null
+        val caps = runCatching { cm.getNetworkCapabilities(activeNetwork) }.getOrNull()
+            ?: return@runCatching null
+        if (!caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) return@runCatching null
 
-        val linkProps = runCatching { connectivityManager.getLinkProperties(activeNetwork) }.getOrNull()
+        val linkProps = runCatching { cm.getLinkProperties(activeNetwork) }.getOrNull()
         val ipv4Link = linkProps?.linkAddresses?.firstOrNull { addr ->
             val inet = addr.address
             inet is Inet4Address && !inet.isLoopbackAddress && !inet.isLinkLocalAddress
@@ -79,11 +89,11 @@ class LanScannerEngine(private val context: Context) {
         val localIp: String
         val prefixLength: Int
         if (ipv4Link != null) {
-            localIp = ipv4Link.address.hostAddress ?: return null
+            localIp = ipv4Link.address.hostAddress ?: return@runCatching null
             prefixLength = ipv4Link.prefixLength.coerceIn(8, 30)
         } else {
             val dhcpIp = runCatching { wifiManager?.dhcpInfo?.ipAddress ?: 0 }.getOrDefault(0)
-            if (dhcpIp == 0) return null
+            if (dhcpIp == 0) return@runCatching null
             localIp = intToLittleEndianIpv4(dhcpIp)
             prefixLength = 24
         }
@@ -106,7 +116,7 @@ class LanScannerEngine(private val context: Context) {
 
         // Clamp scan range to /24 centered on this phone's subnet if larger than /24
         val scanPrefix = prefixLength.coerceAtLeast(24)
-        val localInt = ipv4ToInt(localIp) ?: return null
+        val localInt = ipv4ToInt(localIp) ?: return@runCatching null
         val mask = if (scanPrefix == 0) 0 else (-1 shl (32 - scanPrefix))
         val networkInt = localInt and mask
         val broadcastInt = networkInt or mask.inv()
@@ -131,7 +141,7 @@ class LanScannerEngine(private val context: Context) {
             }
         }
 
-        return SubnetInfo(
+        SubnetInfo(
             localIp = localIp,
             routerIp = routerIp,
             prefixLength = prefixLength,
@@ -139,7 +149,7 @@ class LanScannerEngine(private val context: Context) {
             subnetKey = displayCidr,
             hostIps = hosts
         )
-    }
+    }.getOrNull()
 
     fun scanSubnet(subnet: SubnetInfo): Flow<LanScanUpdate> = channelFlow {
         val stateMap = ConcurrentHashMap<String, MutableDeviceRecord>()

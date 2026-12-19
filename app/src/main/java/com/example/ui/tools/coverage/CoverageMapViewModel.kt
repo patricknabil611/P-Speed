@@ -24,6 +24,7 @@ import com.example.data.repository.CoverageImportSummary
 import com.example.data.repository.CoverageRepository
 import com.example.data.repository.HistoryRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -159,6 +160,13 @@ class CoverageMapViewModel(
         filters.update { it.copy(includeSpeedTests = include) }
     }
 
+    private var pendingLocationJob: Job? = null
+
+    fun hasPreciseLocationPermission(): Boolean = locationHelper.hasPreciseLocationPermission()
+
+    fun hasApproximateOnlyLocationPermission(): Boolean =
+        locationHelper.hasApproximateOnlyLocationPermission()
+
     fun startRecording() {
         CoverageRecordingService.start(appContext)
     }
@@ -168,12 +176,23 @@ class CoverageMapViewModel(
     }
 
     fun fetchCurrentLocation(onResult: (Double, Double) -> Unit) {
-        viewModelScope.launch {
-            val coords = locationHelper.fetchCurrentCoordinatesOrNull()
-            if (coords != null) {
-                onResult(coords.first, coords.second)
+        pendingLocationJob?.cancel()
+        pendingLocationJob = viewModelScope.launch {
+            val loc = locationHelper.fetchHighAccuracyLocationOrNull()
+            if (loc != null) {
+                onResult(loc.latitude, loc.longitude)
             }
         }
+    }
+
+    fun cancelPendingLocationFetch() {
+        pendingLocationJob?.cancel()
+        pendingLocationJob = null
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        cancelPendingLocationFetch()
     }
 
     fun exportReadingsToUri(
@@ -244,7 +263,10 @@ class CoverageMapViewModel(
                     source = if (r.isImported) CoveragePointSource.IMPORTED else CoveragePointSource.RECORDED,
                     downloadMbps = r.downloadMbps,
                     uploadMbps = r.uploadMbps,
-                    pingMs = r.pingMs
+                    pingMs = r.pingMs,
+                    signalQuality = r.signalQuality,
+                    signalBand = r.signalBand,
+                    locationAccuracyMeters = r.locationAccuracyMeters
                 )
             )
         }
@@ -267,7 +289,10 @@ class CoverageMapViewModel(
                         source = CoveragePointSource.SPEED_TEST,
                         downloadMbps = st.downloadMbps,
                         uploadMbps = st.uploadMbps,
-                        pingMs = st.pingMs
+                        pingMs = st.pingMs,
+                        signalQuality = st.signalQuality,
+                        signalBand = st.signalBand,
+                        locationAccuracyMeters = st.locationAccuracyMeters
                     )
                 )
             }

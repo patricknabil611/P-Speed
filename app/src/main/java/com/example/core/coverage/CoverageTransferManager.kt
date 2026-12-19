@@ -61,6 +61,15 @@ object CoverageTransferManager {
                     put("dbm", point.signalDbm)
                 }
                 put("lvl", point.signalLevel.coerceIn(-1, 4))
+                if (point.signalQuality.isNotBlank()) {
+                    put("qual", point.signalQuality)
+                }
+                if (point.signalBand.isNotBlank()) {
+                    put("band", point.signalBand)
+                }
+                if (point.locationAccuracyMeters != null && point.locationAccuracyMeters > 0f) {
+                    put("acc", roundToDecimals(point.locationAccuracyMeters.toDouble(), 1))
+                }
                 if (point.downloadMbps != null && point.downloadMbps > 0.0) {
                     put("dl", roundToDecimals(point.downloadMbps, 2))
                 }
@@ -116,6 +125,11 @@ object CoverageTransferManager {
                 null
             }
             val lvl = item.optInt("lvl", -1).coerceIn(-1, 4)
+            val qual = sanitizeOperator(item.optString("qual", ""))
+            val band = sanitizeOperator(item.optString("band", ""))
+            val acc = item.optDouble("acc", Double.NaN)
+                .takeIf { !it.isNaN() && it > 0.0 && it <= 500.0 }
+                ?.toFloat()
             val dl = item.optDouble("dl", Double.NaN).takeIf { !it.isNaN() && it > 0.0 && it < 100_000.0 }
             val ul = item.optDouble("ul", Double.NaN).takeIf { !it.isNaN() && it > 0.0 && it < 100_000.0 }
             val ping = item.optDouble("ping", Double.NaN).takeIf { !it.isNaN() && it > 0.0 && it < 60_000.0 }
@@ -142,7 +156,10 @@ object CoverageTransferManager {
                     isImported = true,
                     downloadMbps = dl,
                     uploadMbps = ul,
-                    pingMs = ping
+                    pingMs = ping,
+                    signalQuality = qual,
+                    signalBand = band,
+                    locationAccuracyMeters = acc
                 )
             )
         }

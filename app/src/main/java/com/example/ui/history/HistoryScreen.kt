@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
@@ -813,6 +814,19 @@ private fun HistoryResultCard(
                                     modifier = Modifier.size(14.dp)
                                 )
                             }
+                            if (item.networkChanged) {
+                                Surface(
+                                    shape = RoundedCornerShape(6.dp),
+                                    color = MaterialTheme.colorScheme.errorContainer
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.history_network_changed_badge),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onErrorContainer,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -909,16 +923,39 @@ private fun HistoryDetailSheet(
             .format(Date(item.timestampMillis))
     }
     val locationText = if (item.latitude != null && item.longitude != null) {
-        String.format(Locale.US, "%.5f, %.5f", item.latitude, item.longitude)
+        val coords = String.format(Locale.US, "%.5f, %.5f", item.latitude, item.longitude)
+        val acc = item.locationAccuracyMeters?.let {
+            " • ${stringResource(R.string.location_accuracy_meters, it)}"
+        }.orEmpty()
+        coords + acc
     } else {
         stringResource(R.string.history_location_not_saved)
     }
-    val signalText = item.signalDbm?.let { stringResource(R.string.unit_dbm, it) }
-        ?: stringResource(R.string.signal_unavailable)
+    val qualityLabel = when (item.signalQuality.uppercase()) {
+        "EXCELLENT" -> stringResource(R.string.signal_excellent)
+        "GOOD" -> stringResource(R.string.signal_good)
+        "FAIR" -> stringResource(R.string.signal_fair)
+        "POOR" -> stringResource(R.string.signal_poor)
+        else -> ""
+    }
+    val signalText = when {
+        item.signalDbm != null && qualityLabel.isNotBlank() ->
+            "$qualityLabel • ${stringResource(R.string.unit_dbm, item.signalDbm)}"
+        item.signalDbm != null -> stringResource(R.string.unit_dbm, item.signalDbm)
+        else -> stringResource(R.string.value_not_available)
+    }
+
+    val serverDisplay = if (item.serverLocation.isNotBlank()) {
+        "$providerLabel • ${item.serverLocation}"
+    } else {
+        providerLabel
+    }
+    val msLabel = stringResource(R.string.unit_ms)
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
             .navigationBarsPadding()
             .padding(horizontal = 24.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -927,6 +964,45 @@ private fun HistoryDetailSheet(
             text = stringResource(R.string.history_detail_title),
             style = MaterialTheme.typography.headlineSmall
         )
+
+        if (item.networkChanged) {
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.errorContainer,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = stringResource(R.string.history_network_changed_detail),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                )
+            }
+        }
+
+        if (item.isLowConfidence) {
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.tertiaryContainer,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.speed_low_confidence_title),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onTertiaryContainer
+                    )
+                    Text(
+                        text = stringResource(R.string.speed_low_confidence_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onTertiaryContainer
+                    )
+                }
+            }
+        }
 
         Surface(
             shape = RoundedCornerShape(22.dp),
@@ -941,9 +1017,13 @@ private fun HistoryDetailSheet(
                 DetailRow(stringResource(R.string.history_detail_network), networkTypeLabel(netType))
                 DetailRow(
                     stringResource(R.string.history_detail_operator),
-                    item.operatorName.ifBlank { stringResource(R.string.network_unknown_operator) }
+                    item.operatorName.ifBlank { stringResource(R.string.value_not_available) }
                 )
                 DetailRow(stringResource(R.string.history_detail_signal), signalText)
+                DetailRow(
+                    stringResource(R.string.signal_detail_band),
+                    item.signalBand.ifBlank { stringResource(R.string.value_not_available) }
+                )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 DetailRow(
                     stringResource(R.string.metric_download),
@@ -955,14 +1035,44 @@ private fun HistoryDetailSheet(
                 )
                 DetailRow(
                     stringResource(R.string.metric_ping),
-                    "${String.format(Locale.US, "%.1f", item.pingMs)} ${stringResource(R.string.unit_ms)}"
+                    "${String.format(Locale.US, "%.1f", item.pingMs)} $msLabel"
                 )
                 DetailRow(
                     stringResource(R.string.metric_jitter),
-                    "${String.format(Locale.US, "%.1f", item.jitterMs)} ${stringResource(R.string.unit_ms)}"
+                    "${String.format(Locale.US, "%.1f", item.jitterMs)} $msLabel"
                 )
+                if (item.packetLossPercent != null) {
+                    DetailRow(
+                        stringResource(R.string.speed_detail_packet_loss),
+                        String.format(Locale.US, "%.1f%%", item.packetLossPercent)
+                    )
+                }
+                if (item.downloadLoadedPingMs != null) {
+                    DetailRow(
+                        stringResource(R.string.speed_detail_loaded_dl),
+                        "${String.format(Locale.US, "%.1f", item.downloadLoadedPingMs)} $msLabel"
+                    )
+                }
+                if (item.uploadLoadedPingMs != null) {
+                    DetailRow(
+                        stringResource(R.string.speed_detail_loaded_ul),
+                        "${String.format(Locale.US, "%.1f", item.uploadLoadedPingMs)} $msLabel"
+                    )
+                }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                DetailRow(stringResource(R.string.history_detail_server), providerLabel)
+                DetailRow(stringResource(R.string.history_detail_server), serverDisplay)
+                if (item.durationMillis > 0L) {
+                    DetailRow(
+                        stringResource(R.string.speed_detail_duration),
+                        stringResource(R.string.speed_detail_seconds, item.durationMillis / 1000.0)
+                    )
+                }
+                if (item.connectionCount > 0) {
+                    DetailRow(
+                        stringResource(R.string.speed_detail_connections),
+                        item.connectionCount.toString()
+                    )
+                }
                 DetailRow(stringResource(R.string.history_detail_location), locationText)
             }
         }

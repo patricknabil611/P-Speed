@@ -10,27 +10,42 @@ import com.example.domain.model.SpeedUnit
 import com.example.domain.model.TextSizeOption
 import com.example.domain.model.ThemeMode
 import com.example.domain.model.UserPreferences
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class SettingsViewModel(
     private val settingsRepository: SettingsRepository,
-    private val historyRepository: HistoryRepository,
-    private val videoHistoryRepository: VideoHistoryRepository
+    private val historyRepositoryProvider: () -> HistoryRepository,
+    private val videoHistoryRepositoryProvider: () -> VideoHistoryRepository
 ) : ViewModel() {
 
-    val preferences: StateFlow<UserPreferences> = settingsRepository.preferencesFlow
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UserPreferences())
+    private val _hasLoadedPreferences = MutableStateFlow(false)
+    val hasLoadedPreferences: StateFlow<Boolean> = _hasLoadedPreferences.asStateFlow()
 
-    val historyCount: StateFlow<Int> = combine(
-        historyRepository.resultCount,
-        videoHistoryRepository.resultCount
-    ) { speedCount, videoCount ->
-        speedCount + videoCount
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+    val preferences: StateFlow<UserPreferences> = settingsRepository.preferencesFlow
+        .onEach { _hasLoadedPreferences.value = true }
+        .catch {
+            _hasLoadedPreferences.value = true
+            emit(UserPreferences())
+        }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, UserPreferences())
+
+    // Lazily subscribe to Room history counts only when SettingsScreen actually collects historyCount
+    val historyCount: StateFlow<Int> by lazy {
+        combine(
+            historyRepositoryProvider().resultCount.catch { emit(0) },
+            videoHistoryRepositoryProvider().resultCount.catch { emit(0) }
+        ) { speedCount, videoCount ->
+            speedCount + videoCount
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+    }
 
     fun setThemeMode(mode: ThemeMode) {
         viewModelScope.launch { settingsRepository.setThemeMode(mode) }
@@ -58,8 +73,8 @@ class SettingsViewModel(
 
     fun clearHistory() {
         viewModelScope.launch {
-            historyRepository.clearAll()
-            videoHistoryRepository.clearAll()
+            runCatching { historyRepositoryProvider().clearAll() }
+            runCatching { videoHistoryRepositoryProvider().clearAll() }
         }
     }
 

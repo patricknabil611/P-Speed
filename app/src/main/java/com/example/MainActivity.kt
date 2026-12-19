@@ -4,10 +4,17 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import com.example.core.crash.CrashReporter
 import com.example.core.di.AppContainer
 import com.example.ui.PSpeedApp
+import com.example.ui.PSpeedViewModels
+import com.example.ui.crash.CrashReportScreen
 import com.example.ui.history.HistoryViewModel
 import com.example.ui.latency.LatencyViewModel
 import com.example.ui.settings.SettingsViewModel
@@ -19,22 +26,17 @@ import com.example.ui.tools.wifiqr.WifiQrViewModel
 
 class MainActivity : ComponentActivity() {
 
-    private lateinit var appContainer: AppContainer
+    private val appContainer: AppContainer by lazy {
+        (application as? PSpeedApplication)?.appContainer ?: AppContainer(applicationContext)
+    }
 
-    private lateinit var speedViewModel: SpeedTestViewModel
-    private lateinit var latencyViewModel: LatencyViewModel
-    private lateinit var videoTestViewModel: VideoTestViewModel
-    private lateinit var wifiQrViewModel: WifiQrViewModel
-    private lateinit var connectedDevicesViewModel: ConnectedDevicesViewModel
-    private lateinit var coverageMapViewModel: CoverageMapViewModel
-    private lateinit var historyViewModel: HistoryViewModel
-    private lateinit var settingsViewModel: SettingsViewModel
+    private var networkMonitorStarted = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        appContainer = AppContainer(applicationContext)
+        val initialCrashReport = CrashReporter.readPendingReport(applicationContext)
 
         val factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
@@ -95,8 +97,8 @@ class MainActivity : ComponentActivity() {
                     modelClass.isAssignableFrom(SettingsViewModel::class.java) ->
                         SettingsViewModel(
                             settingsRepository = appContainer.settingsRepository,
-                            historyRepository = appContainer.historyRepository,
-                            videoHistoryRepository = appContainer.videoHistoryRepository
+                            historyRepositoryProvider = { appContainer.historyRepository },
+                            videoHistoryRepositoryProvider = { appContainer.videoHistoryRepository }
                         ) as T
 
                     else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
@@ -105,36 +107,59 @@ class MainActivity : ComponentActivity() {
         }
 
         val provider = ViewModelProvider(this, factory)
-        speedViewModel = provider[SpeedTestViewModel::class.java]
-        latencyViewModel = provider[LatencyViewModel::class.java]
-        videoTestViewModel = provider[VideoTestViewModel::class.java]
-        wifiQrViewModel = provider[WifiQrViewModel::class.java]
-        connectedDevicesViewModel = provider[ConnectedDevicesViewModel::class.java]
-        coverageMapViewModel = provider[CoverageMapViewModel::class.java]
-        historyViewModel = provider[HistoryViewModel::class.java]
-        settingsViewModel = provider[SettingsViewModel::class.java]
+
+        // Create ViewModels lazily so Room, ExoPlayer, osmdroid, CameraX, and LAN scanner
+        // are NEVER touched at app launch until their screen is actually opened.
+        val viewModels = PSpeedViewModels(
+            settings = { provider[SettingsViewModel::class.java] },
+            speed = { provider[SpeedTestViewModel::class.java] },
+            latency = { provider[LatencyViewModel::class.java] },
+            videoTest = { provider[VideoTestViewModel::class.java] },
+            wifiQr = { provider[WifiQrViewModel::class.java] },
+            connectedDevices = { provider[ConnectedDevicesViewModel::class.java] },
+            coverageMap = { provider[CoverageMapViewModel::class.java] },
+            history = { provider[HistoryViewModel::class.java] }
+        )
 
         setContent {
-            PSpeedApp(
-                speedViewModel = speedViewModel,
-                latencyViewModel = latencyViewModel,
-                videoTestViewModel = videoTestViewModel,
-                wifiQrViewModel = wifiQrViewModel,
-                connectedDevicesViewModel = connectedDevicesViewModel,
-                coverageMapViewModel = coverageMapViewModel,
-                historyViewModel = historyViewModel,
-                settingsViewModel = settingsViewModel
-            )
+            var pendingCrashReport by remember { mutableStateOf(initialCrashReport) }
+
+            val report = pendingCrashReport
+            if (report != null) {
+                CrashReportScreen(
+                    crashReport = report,
+                    onContinue = {
+                        CrashReporter.clearPendingReport(applicationContext)
+                        pendingCrashReport = null
+                    }
+                )
+            } else {
+                PSpeedApp(
+                    viewModels = viewModels,
+                    onMainContentReady = { ensureNetworkMonitorStarted() }
+                )
+            }
+        }
+    }
+
+    private fun ensureNetworkMonitorStarted() {
+        if (!networkMonitorStarted) {
+            networkMonitorStarted = true
+            runCatching { appContainer.networkMonitor.start() }
         }
     }
 
     override fun onStart() {
         super.onStart()
-        appContainer.networkMonitor.start()
+        if (networkMonitorStarted) {
+            runCatching { appContainer.networkMonitor.start() }
+        }
     }
 
     override fun onStop() {
         super.onStop()
-        appContainer.networkMonitor.stop()
+        if (networkMonitorStarted) {
+            runCatching { appContainer.networkMonitor.stop() }
+        }
     }
 }

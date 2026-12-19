@@ -17,7 +17,7 @@ import com.example.domain.model.PlatformCategory
         KnownLanDeviceEntity::class,
         CoverageReadingEntity::class
     ],
-    version = 4,
+    version = 6,
     exportSchema = false
 )
 abstract class PSpeedDatabase : RoomDatabase() {
@@ -132,6 +132,30 @@ abstract class PSpeedDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `speed_test_results` ADD COLUMN `serverLocation` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `speed_test_results` ADD COLUMN `durationMillis` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `speed_test_results` ADD COLUMN `connectionCount` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `speed_test_results` ADD COLUMN `downloadLoadedPingMs` REAL")
+                db.execSQL("ALTER TABLE `speed_test_results` ADD COLUMN `uploadLoadedPingMs` REAL")
+                db.execSQL("ALTER TABLE `speed_test_results` ADD COLUMN `packetLossPercent` REAL")
+                db.execSQL("ALTER TABLE `speed_test_results` ADD COLUMN `isLowConfidence` INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `speed_test_results` ADD COLUMN `signalQuality` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `speed_test_results` ADD COLUMN `signalBand` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `speed_test_results` ADD COLUMN `locationAccuracyMeters` REAL")
+                db.execSQL("ALTER TABLE `speed_test_results` ADD COLUMN `networkChanged` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `coverage_readings` ADD COLUMN `signalQuality` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `coverage_readings` ADD COLUMN `signalBand` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `coverage_readings` ADD COLUMN `locationAccuracyMeters` REAL")
+            }
+        }
+
         fun getInstance(context: Context): PSpeedDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
@@ -139,7 +163,14 @@ abstract class PSpeedDatabase : RoomDatabase() {
                     PSpeedDatabase::class.java,
                     "pspeed_database"
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                    .addMigrations(
+                        MIGRATION_1_2,
+                        MIGRATION_2_3,
+                        MIGRATION_3_4,
+                        MIGRATION_4_5,
+                        MIGRATION_5_6
+                    )
+                    .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
                     .build()
                     .also { INSTANCE = it }
             }

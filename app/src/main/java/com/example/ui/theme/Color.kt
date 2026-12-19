@@ -69,6 +69,16 @@ val StatusPoorDark = Color(0xFFF87171)
 val ChartUploadColorLight = Color(0xFF5A6B8C)
 val ChartUploadColorDark = Color(0xFF94A8D1)
 
+// Classic speed gauge tokens
+val GaugeTrackLight = Color(0xFFE1E3EE)
+val GaugeTrackDark = Color(0xFF2B2E40)
+val GaugeCapRingLight = Color(0xFFF5F6FB)
+val GaugeCapRingDark = Color(0xFF2E3145)
+val GaugeCapBodyLight = Color(0xFF1F2333)
+val GaugeCapBodyDark = Color(0xFFE6E8F4)
+val GaugeShadowLight = Color(0x2A101426)
+val GaugeShadowDark = Color(0x5A000000)
+
 object PSpeedGradients {
     val headerBlueToGrey = Brush.linearGradient(
         colors = listOf(BrandBlueStart, BrandSlateEnd)

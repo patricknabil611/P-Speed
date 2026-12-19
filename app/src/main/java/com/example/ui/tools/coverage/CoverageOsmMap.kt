@@ -127,15 +127,17 @@ fun CoverageOsmMap(
 }
 
 private fun configureOsmdroid(appContext: Context) {
-    val config = Configuration.getInstance()
-    config.userAgentValue =
-        "PSpeed/${BuildConfig.VERSION_NAME} (${BuildConfig.APPLICATION_ID}; Android ${Build.VERSION.RELEASE})"
-    val baseDir = File(appContext.cacheDir, "osmdroid")
-    val tileDir = File(baseDir, "tiles")
-    baseDir.mkdirs()
-    tileDir.mkdirs()
-    config.osmdroidBasePath = baseDir
-    config.osmdroidTileCache = tileDir
+    runCatching {
+        val config = Configuration.getInstance()
+        config.userAgentValue =
+            "PSpeed/${BuildConfig.VERSION_NAME} (${BuildConfig.APPLICATION_ID}; Android ${Build.VERSION.RELEASE})"
+        val baseDir = File(appContext.cacheDir, "osmdroid")
+        val tileDir = File(baseDir, "tiles")
+        baseDir.mkdirs()
+        tileDir.mkdirs()
+        config.osmdroidBasePath = baseDir
+        config.osmdroidTileCache = tileDir
+    }
 }
 
 private class CoverageDataOverlay(

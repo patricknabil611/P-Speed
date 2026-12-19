@@ -4,10 +4,15 @@ import com.example.domain.model.SpeedServerProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
+import okhttp3.CacheControl
+import okhttp3.ConnectionPool
 import okhttp3.OkHttpClient
+import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.WebSocket
@@ -16,14 +21,18 @@ import okio.ByteString
 import okio.ByteString.Companion.toByteString
 import org.json.JSONObject
 import java.net.SocketTimeoutException
+import java.util.Collections
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
-import kotlin.math.abs
+import kotlin.random.Random
 
 class MlabNdt7SpeedEngine {
 
     private val client: OkHttpClient = OkHttpClient.Builder()
+        .protocols(listOf(Protocol.HTTP_1_1))
+        .connectionPool(ConnectionPool(2, 30, TimeUnit.SECONDS))
+        .cache(null)
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS)
         .writeTimeout(15, TimeUnit.SECONDS)
@@ -35,9 +44,29 @@ class MlabNdt7SpeedEngine {
         activeSocket.getAndSet(null)?.close(1000, "Cancelled by user")
     }
 
+    private data class LocatedServer(
+        val downloadUrl: String,
+        val uploadUrl: String,
+        val locationLabel: String
+    )
+
+    private data class Ndt7DownloadResult(
+        val finalMbps: Double,
+        val minRttMs: Double?,
+        val loadedRttMs: Double?,
+        val isLowConfidence: Boolean
+    )
+
+    private data class Ndt7UploadResult(
+        val finalMbps: Double,
+        val loadedRttMs: Double?,
+        val isLowConfidence: Boolean
+    )
+
     suspend fun runTest(
         onProgress: (SpeedTestProgress) -> Unit
     ): SpeedTestSummary = withContext(Dispatchers.IO) {
+        val testStartNs = System.nanoTime()
         var pointCounter = 0
 
         try {
@@ -45,82 +74,116 @@ class MlabNdt7SpeedEngine {
                 SpeedTestProgress(
                     phase = SpeedTestPhase.CONNECTING,
                     provider = SpeedServerProvider.MLAB_NDT7,
-                    progressFraction = 0.05f
+                    connectionCount = 1,
+                    progressFraction = 0.04f
                 )
             )
 
-            val (downloadUrl, uploadUrl) = locateNearestServer()
+            val server = locateNearestServer()
+            val serverLocation = server.locationLabel
 
-            // Measure initial ping & jitter against M-Lab Locate / server RTT
+            // Phase 1: 20-sample reused-connection ping, ignoring 1st sample
             onProgress(
                 SpeedTestProgress(
                     phase = SpeedTestPhase.PING,
                     provider = SpeedServerProvider.MLAB_NDT7,
-                    progressFraction = 0.12f
+                    serverLocation = serverLocation,
+                    connectionCount = 1,
+                    progressFraction = 0.08f
                 )
             )
-            val (probePingMs, probeJitterMs) = measureInitialPing()
-            onProgress(
-                SpeedTestProgress(
-                    phase = SpeedTestPhase.PING,
-                    provider = SpeedServerProvider.MLAB_NDT7,
-                    pingMs = probePingMs,
-                    jitterMs = probeJitterMs,
-                    progressFraction = 0.20f
+            val pingStats = measureInitialPing { stats, frac ->
+                onProgress(
+                    SpeedTestProgress(
+                        phase = SpeedTestPhase.PING,
+                        provider = SpeedServerProvider.MLAB_NDT7,
+                        pingMs = stats.medianPingMs,
+                        jitterMs = stats.jitterMs,
+                        packetLossPercent = stats.packetLossPercent,
+                        serverLocation = serverLocation,
+                        connectionCount = 1,
+                        progressFraction = 0.08f + frac * 0.12f
+                    )
                 )
-            )
+            }
 
-            // Phase 2: NDT7 Download WebSocket
-            val (downloadMbps, serverRttMs) = runNdt7Download(downloadUrl) { instMbps, avgMbps, frac, rttMs ->
+            // Phase 2: NDT7 Download WebSocket (12s, ignore first 2s, 200ms steady-state sampling)
+            val downloadResult = runNdt7Download(server.downloadUrl) { smoothedMbps, avgMbps, loadedRtt, frac ->
                 onProgress(
                     SpeedTestProgress(
                         phase = SpeedTestPhase.DOWNLOAD,
                         provider = SpeedServerProvider.MLAB_NDT7,
-                        currentGaugeMbps = instMbps,
-                        pingMs = rttMs ?: probePingMs,
-                        jitterMs = probeJitterMs,
+                        currentGaugeMbps = smoothedMbps,
+                        pingMs = pingStats.medianPingMs,
+                        jitterMs = pingStats.jitterMs,
+                        packetLossPercent = pingStats.packetLossPercent,
+                        downloadLoadedPingMs = loadedRtt,
                         downloadMbps = avgMbps,
+                        serverLocation = serverLocation,
+                        connectionCount = 1,
                         progressFraction = 0.20f + frac * 0.40f,
-                        latestPoint = ThroughputPoint(pointCounter++, instMbps, isUpload = false)
+                        latestPoint = ThroughputPoint(pointCounter++, smoothedMbps, isUpload = false)
                     )
                 )
             }
 
-            val finalPing = serverRttMs ?: probePingMs
+            val finalPing = downloadResult.minRttMs ?: pingStats.medianPingMs
 
-            // Phase 3: NDT7 Upload WebSocket
-            val uploadMbps = runNdt7Upload(uploadUrl) { instMbps, avgMbps, frac ->
+            // Phase 3: NDT7 Upload WebSocket (12s, ignore first 2s, 200ms steady-state sampling)
+            val uploadResult = runNdt7Upload(server.uploadUrl) { smoothedMbps, avgMbps, loadedRtt, frac ->
                 onProgress(
                     SpeedTestProgress(
                         phase = SpeedTestPhase.UPLOAD,
                         provider = SpeedServerProvider.MLAB_NDT7,
-                        currentGaugeMbps = instMbps,
+                        currentGaugeMbps = smoothedMbps,
                         pingMs = finalPing,
-                        jitterMs = probeJitterMs,
-                        downloadMbps = downloadMbps,
+                        jitterMs = pingStats.jitterMs,
+                        packetLossPercent = pingStats.packetLossPercent,
+                        downloadLoadedPingMs = downloadResult.loadedRttMs,
+                        uploadLoadedPingMs = loadedRtt,
+                        downloadMbps = downloadResult.finalMbps,
                         uploadMbps = avgMbps,
+                        serverLocation = serverLocation,
+                        connectionCount = 1,
                         progressFraction = 0.60f + frac * 0.40f,
-                        latestPoint = ThroughputPoint(pointCounter++, instMbps, isUpload = true)
+                        latestPoint = ThroughputPoint(pointCounter++, smoothedMbps, isUpload = true)
                     )
                 )
             }
 
+            val totalDurationMs = ((System.nanoTime() - testStartNs) / 1_000_000L).coerceAtLeast(1L)
+            val isLowConfidence = downloadResult.isLowConfidence || uploadResult.isLowConfidence
+
             val summary = SpeedTestSummary(
                 provider = SpeedServerProvider.MLAB_NDT7,
                 pingMs = finalPing,
-                jitterMs = probeJitterMs,
-                downloadMbps = downloadMbps,
-                uploadMbps = uploadMbps
+                jitterMs = pingStats.jitterMs,
+                downloadMbps = downloadResult.finalMbps,
+                uploadMbps = uploadResult.finalMbps,
+                packetLossPercent = pingStats.packetLossPercent,
+                downloadLoadedPingMs = downloadResult.loadedRttMs,
+                uploadLoadedPingMs = uploadResult.loadedRttMs,
+                serverLocation = serverLocation,
+                durationMillis = totalDurationMs,
+                connectionCount = 1,
+                isLowConfidence = isLowConfidence
             )
             onProgress(
                 SpeedTestProgress(
                     phase = SpeedTestPhase.DONE,
                     provider = SpeedServerProvider.MLAB_NDT7,
-                    currentGaugeMbps = downloadMbps,
+                    currentGaugeMbps = downloadResult.finalMbps,
                     pingMs = finalPing,
-                    jitterMs = probeJitterMs,
-                    downloadMbps = downloadMbps,
-                    uploadMbps = uploadMbps,
+                    jitterMs = pingStats.jitterMs,
+                    packetLossPercent = pingStats.packetLossPercent,
+                    downloadLoadedPingMs = downloadResult.loadedRttMs,
+                    uploadLoadedPingMs = uploadResult.loadedRttMs,
+                    downloadMbps = downloadResult.finalMbps,
+                    uploadMbps = uploadResult.finalMbps,
+                    serverLocation = serverLocation,
+                    durationMillis = totalDurationMs,
+                    connectionCount = 1,
+                    isLowConfidence = isLowConfidence,
                     progressFraction = 1f
                 )
             )
@@ -142,9 +205,11 @@ class MlabNdt7SpeedEngine {
         }
     }
 
-    private fun locateNearestServer(): Pair<String, String> {
+    private fun locateNearestServer(): LocatedServer {
         val request = Request.Builder()
-            .url(LOCATE_URL)
+            .url("$LOCATE_URL?cb=${System.nanoTime()}")
+            .cacheControl(CacheControl.FORCE_NETWORK)
+            .header("Cache-Control", "no-store, no-cache")
             .header("User-Agent", "PSpeed-Android/1.0")
             .get()
             .build()
@@ -160,51 +225,75 @@ class MlabNdt7SpeedEngine {
             if (results.length() == 0) {
                 throw SpeedTestException("No M-Lab servers found")
             }
-            val urls = results.getJSONObject(0).getJSONObject("urls")
+            val first = results.getJSONObject(0)
+            val urls = first.getJSONObject("urls")
             val dl = urls.optString("wss:///ndt/v7/download")
             val ul = urls.optString("wss:///ndt/v7/upload")
             if (dl.isBlank() || ul.isBlank()) {
                 throw SpeedTestException("Incomplete M-Lab server endpoints")
             }
-            return dl to ul
+            val locObj = first.optJSONObject("location")
+            val city = locObj?.optString("city").orEmpty()
+            val country = locObj?.optString("country").orEmpty()
+            val machine = first.optString("machine").orEmpty()
+            val place = listOf(city.trim(), country.trim()).filter { it.isNotEmpty() }.joinToString(", ")
+            val label = place.ifEmpty { machine.substringBefore('.').ifEmpty { "M-Lab Edge" } }
+            return LocatedServer(downloadUrl = dl, uploadUrl = ul, locationLabel = label)
         }
     }
 
-    private suspend fun measureInitialPing(): Pair<Double, Double> {
-        val samples = mutableListOf<Double>()
-        repeat(5) {
+    private suspend fun measureInitialPing(
+        onSample: (PingStatsResult, Float) -> Unit
+    ): PingStatsResult {
+        val attempts = mutableListOf<Double?>()
+        val total = SpeedMeasurementStats.PING_TOTAL_PROBES
+        for (i in 0 until total) {
+            currentCoroutineContext().ensureActive()
             val req = Request.Builder()
-                .url(LOCATE_URL)
+                .url("$LOCATE_URL?cb=${System.nanoTime()}_$i")
+                .cacheControl(CacheControl.FORCE_NETWORK)
+                .header("Cache-Control", "no-store, no-cache")
+                .header("Connection", "keep-alive")
                 .head()
                 .build()
             val startNs = System.nanoTime()
-            runCatching {
-                client.newCall(req).execute().use { it.body?.close() }
-                val rttMs = (System.nanoTime() - startNs) / 1_000_000.0
-                if (rttMs > 0) samples.add(rttMs)
+            val rtt: Double? = runCatching {
+                client.newCall(req).execute().use { response ->
+                    response.body?.close()
+                    if (response.isSuccessful || response.code == 405) {
+                        (System.nanoTime() - startNs) / 1_000_000.0
+                    } else {
+                        null
+                    }
+                }
+            }.getOrNull()
+            attempts.add(rtt)
+            if (attempts.size >= 2) {
+                val stats = SpeedMeasurementStats.computePingStats(attempts)
+                if (stats != null) {
+                    onSample(stats, (i + 1).toFloat() / total.toFloat())
+                }
             }
-            delay(50)
+            if (i < total - 1) delay(40)
         }
-        if (samples.isEmpty()) return 0.0 to 0.0
-        val avg = samples.sorted()[samples.size / 2]
-        val jitter = if (samples.size > 1) {
-            (1 until samples.size).sumOf { abs(samples[it] - samples[it - 1]) } / (samples.size - 1)
-        } else 0.0
-        return avg to jitter
+        return SpeedMeasurementStats.computePingStats(attempts)
+            ?: PingStatsResult(0.0, 0.0, 100.0, 0, (total - 1).coerceAtLeast(1))
     }
 
     private suspend fun runNdt7Download(
         wsUrl: String,
-        onTick: (instantMbps: Double, runningAvgMbps: Double, progress: Float, rttMs: Double?) -> Unit
-    ): Pair<Double, Double?> = withContext(Dispatchers.IO) {
+        onTick: (smoothedMbps: Double, runningAvgMbps: Double, loadedRttMs: Double?, progress: Float) -> Unit
+    ): Ndt7DownloadResult = withContext(Dispatchers.IO) {
         val totalBytes = AtomicLong(0L)
-        val serverRttRef = AtomicReference<Double?>(null)
+        val minRttRef = AtomicReference<Double?>(null)
+        val loadedRttSamples = Collections.synchronizedList(mutableListOf<Double>())
         val serverMeasuredMbps = AtomicReference<Double?>(null)
         val completed = CompletableDeferred<Unit>()
         val failed = AtomicReference<Throwable?>(null)
 
         val request = Request.Builder()
             .url(wsUrl)
+            .cacheControl(CacheControl.FORCE_NETWORK)
             .header("Sec-WebSocket-Protocol", NDT7_SUBPROTOCOL)
             .build()
 
@@ -221,13 +310,15 @@ class MlabNdt7SpeedEngine {
                     if (tcpInfo != null) {
                         val minRttUs = tcpInfo.optLong("MinRTT", 0L)
                         val rttUs = tcpInfo.optLong("RTT", 0L)
-                        val chosenUs = if (minRttUs > 0) minRttUs else rttUs
-                        if (chosenUs > 0) {
-                            serverRttRef.set(chosenUs / 1000.0)
+                        if (minRttUs > 0) {
+                            minRttRef.set(minRttUs / 1000.0)
+                        }
+                        if (rttUs > 0) {
+                            loadedRttSamples.add(rttUs / 1000.0)
                         }
                         val bytesAcked = tcpInfo.optLong("BytesAcked", 0L)
                         val elapsedUs = tcpInfo.optLong("ElapsedTime", 0L)
-                        if (bytesAcked > 0 && elapsedUs > 500_000L) {
+                        if (bytesAcked > 0 && elapsedUs > 2_000_000L) {
                             serverMeasuredMbps.set((bytesAcked * 8.0) / elapsedUs.toDouble())
                         }
                     }
@@ -250,26 +341,43 @@ class MlabNdt7SpeedEngine {
         })
         activeSocket.set(ws)
 
-        val startMs = System.currentTimeMillis()
-        val maxDurationMs = 9_500L
-        var prevBytes = 0L
-        var prevTime = startMs
-        var smoothed = 0.0
+        val startNs = System.nanoTime()
+        val durationMs = SpeedMeasurementStats.PHASE_DURATION_MS
+        val slowStartMs = SpeedMeasurementStats.SLOW_START_IGNORE_MS
+        val sampleIntervalMs = SpeedMeasurementStats.SAMPLE_INTERVAL_MS
+        val endNs = startNs + durationMs * 1_000_000L
 
-        while (isActive && !completed.isCompleted && System.currentTimeMillis() - startMs < maxDurationMs) {
-            delay(250)
-            val now = System.currentTimeMillis()
+        var prevBytes = 0L
+        var prevNs = startNs
+        var smoothed = 0.0
+        val steadySamples = mutableListOf<Double>()
+
+        while (isActive && !completed.isCompleted && System.nanoTime() < endNs) {
+            delay(sampleIntervalMs)
+            val nowNs = System.nanoTime()
             val cur = totalBytes.get()
             val deltaBytes = (cur - prevBytes).coerceAtLeast(0L)
-            val deltaSec = ((now - prevTime).coerceAtLeast(1L)) / 1000.0
+            val deltaSec = (nowNs - prevNs).coerceAtLeast(1_000_000L) / 1_000_000_000.0
             val instMbps = (deltaBytes * 8.0) / (deltaSec * 1_000_000.0)
-            smoothed = if (smoothed == 0.0) instMbps else (smoothed * 0.45 + instMbps * 0.55)
-            val elapsedSec = ((now - startMs).coerceAtLeast(1L)) / 1000.0
-            val avgMbps = serverMeasuredMbps.get() ?: ((cur * 8.0) / (elapsedSec * 1_000_000.0))
-            val frac = ((now - startMs).toFloat() / maxDurationMs.toFloat()).coerceIn(0f, 1f)
-            onTick(smoothed, avgMbps, frac, serverRttRef.get())
+            smoothed = SpeedMeasurementStats.smoothLiveMbps(smoothed, instMbps)
+
+            val elapsedMs = ((nowNs - startNs) / 1_000_000L).coerceAtLeast(1L)
+            if (elapsedMs >= slowStartMs) {
+                steadySamples.add(instMbps)
+            }
+
+            val avgMbps = if (steadySamples.isNotEmpty()) {
+                SpeedMeasurementStats.computeTrimmedSteadyAverageMbps(steadySamples)
+            } else {
+                serverMeasuredMbps.get() ?: ((cur * 8.0) / ((elapsedMs / 1000.0) * 1_000_000.0))
+            }
+            val loadedRtt = synchronized(loadedRttSamples) {
+                if (loadedRttSamples.isNotEmpty()) SpeedMeasurementStats.computeMedian(loadedRttSamples) else null
+            }
+            val frac = (elapsedMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
+            onTick(smoothed, avgMbps, loadedRtt, frac)
             prevBytes = cur
-            prevTime = now
+            prevNs = nowNs
         }
 
         ws.close(1000, "Done")
@@ -279,16 +387,30 @@ class MlabNdt7SpeedEngine {
         if (bytes <= 0L) {
             throw SpeedTestException(failed.get()?.message ?: "M-Lab download failed", cause = failed.get())
         }
-        val elapsedSec = ((System.currentTimeMillis() - startMs).coerceAtLeast(500L)) / 1000.0
-        val finalDl = serverMeasuredMbps.get() ?: ((bytes * 8.0) / (elapsedSec * 1_000_000.0))
-        finalDl to serverRttRef.get()
+        val finalDl = if (steadySamples.isNotEmpty()) {
+            SpeedMeasurementStats.computeTrimmedSteadyAverageMbps(steadySamples)
+        } else {
+            val elapsedSec = ((System.nanoTime() - startNs) / 1_000_000_000.0).coerceAtLeast(0.5)
+            serverMeasuredMbps.get() ?: ((bytes * 8.0) / (elapsedSec * 1_000_000.0))
+        }
+        val finalLoadedRtt = synchronized(loadedRttSamples) {
+            if (loadedRttSamples.isNotEmpty()) SpeedMeasurementStats.computeMedian(loadedRttSamples) else null
+        }
+
+        Ndt7DownloadResult(
+            finalMbps = finalDl,
+            minRttMs = minRttRef.get(),
+            loadedRttMs = finalLoadedRtt,
+            isLowConfidence = SpeedMeasurementStats.detectLowConfidence(steadySamples)
+        )
     }
 
     private suspend fun runNdt7Upload(
         wsUrl: String,
-        onTick: (instantMbps: Double, runningAvgMbps: Double, progress: Float) -> Unit
-    ): Double = withContext(Dispatchers.IO) {
+        onTick: (smoothedMbps: Double, runningAvgMbps: Double, loadedRttMs: Double?, progress: Float) -> Unit
+    ): Ndt7UploadResult = withContext(Dispatchers.IO) {
         val sentBytes = AtomicLong(0L)
+        val loadedRttSamples = Collections.synchronizedList(mutableListOf<Double>())
         val serverReportedMbps = AtomicReference<Double?>(null)
         val openDeferred = CompletableDeferred<Boolean>()
         val closedDeferred = CompletableDeferred<Unit>()
@@ -296,6 +418,7 @@ class MlabNdt7SpeedEngine {
 
         val request = Request.Builder()
             .url(wsUrl)
+            .cacheControl(CacheControl.FORCE_NETWORK)
             .header("Sec-WebSocket-Protocol", NDT7_SUBPROTOCOL)
             .build()
 
@@ -309,13 +432,17 @@ class MlabNdt7SpeedEngine {
                     val json = JSONObject(text)
                     val tcpInfo = json.optJSONObject("TCPInfo")
                     val appInfo = json.optJSONObject("AppInfo")
+                    val rttUs = tcpInfo?.optLong("RTT", 0L) ?: 0L
+                    if (rttUs > 0L) {
+                        loadedRttSamples.add(rttUs / 1000.0)
+                    }
                     val bytes = tcpInfo?.optLong("BytesReceived", 0L)?.takeIf { it > 0 }
                         ?: appInfo?.optLong("NumBytes", 0L)
                         ?: 0L
                     val elapsedUs = tcpInfo?.optLong("ElapsedTime", 0L)?.takeIf { it > 0 }
                         ?: appInfo?.optLong("ElapsedTime", 0L)
                         ?: 0L
-                    if (bytes > 0 && elapsedUs > 500_000L) {
+                    if (bytes > 0 && elapsedUs > 2_000_000L) {
                         serverReportedMbps.set((bytes * 8.0) / elapsedUs.toDouble())
                     }
                 }
@@ -342,17 +469,27 @@ class MlabNdt7SpeedEngine {
             throw SpeedTestException(failed.get()?.message ?: "Could not open M-Lab upload socket")
         }
 
-        val payload = ByteArray(32 * 1024) { idx -> ((idx * 13 + 7) and 0xFF).toByte() }.toByteString()
-        val startMs = System.currentTimeMillis()
-        val durationMs = 8_000L
-        var lastTickMs = startMs
+        // Random payload chunks so upload cannot be compressed
+        val rng = Random(System.nanoTime())
+        val payloads = List(4) { ByteArray(16 * 1024).also { rng.nextBytes(it) }.toByteString() }
+        var payloadIdx = 0
+
+        val startNs = System.nanoTime()
+        val durationMs = SpeedMeasurementStats.PHASE_DURATION_MS
+        val slowStartMs = SpeedMeasurementStats.SLOW_START_IGNORE_MS
+        val sampleIntervalMs = SpeedMeasurementStats.SAMPLE_INTERVAL_MS
+        val endNs = startNs + durationMs * 1_000_000L
+
+        var lastTickNs = startNs
         var prevEffectiveBytes = 0L
         var smoothed = 0.0
+        val steadySamples = mutableListOf<Double>()
 
-        while (isActive && !closedDeferred.isCompleted && System.currentTimeMillis() - startMs < durationMs) {
-            if (ws.queueSize() < 512 * 1024) {
-                if (ws.send(payload)) {
-                    sentBytes.addAndGet(payload.size.toLong())
+        while (isActive && !closedDeferred.isCompleted && System.nanoTime() < endNs) {
+            if (ws.queueSize() < 128 * 1024) {
+                val chunk = payloads[payloadIdx++ % payloads.size]
+                if (ws.send(chunk)) {
+                    sentBytes.addAndGet(chunk.size.toLong())
                 } else {
                     break
                 }
@@ -360,20 +497,32 @@ class MlabNdt7SpeedEngine {
                 delay(10)
             }
 
-            val now = System.currentTimeMillis()
-            if (now - lastTickMs >= 250) {
+            val nowNs = System.nanoTime()
+            if ((nowNs - lastTickNs) >= sampleIntervalMs * 1_000_000L) {
+                // Only count bytes dequeued from OkHttp's WebSocket send queue
                 val effectiveSent = (sentBytes.get() - ws.queueSize()).coerceAtLeast(0L)
                 val deltaBytes = (effectiveSent - prevEffectiveBytes).coerceAtLeast(0L)
-                val deltaSec = ((now - lastTickMs).coerceAtLeast(1L)) / 1000.0
+                val deltaSec = (nowNs - lastTickNs).coerceAtLeast(1_000_000L) / 1_000_000_000.0
                 val instMbps = (deltaBytes * 8.0) / (deltaSec * 1_000_000.0)
-                smoothed = if (smoothed == 0.0) instMbps else (smoothed * 0.45 + instMbps * 0.55)
-                val elapsedSec = ((now - startMs).coerceAtLeast(1L)) / 1000.0
-                val avgMbps = serverReportedMbps.get()
-                    ?: ((effectiveSent * 8.0) / (elapsedSec * 1_000_000.0))
-                val frac = ((now - startMs).toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
-                onTick(smoothed, avgMbps, frac)
+                smoothed = SpeedMeasurementStats.smoothLiveMbps(smoothed, instMbps)
+
+                val elapsedMs = ((nowNs - startNs) / 1_000_000L).coerceAtLeast(1L)
+                if (elapsedMs >= slowStartMs) {
+                    steadySamples.add(instMbps)
+                }
+
+                val avgMbps = if (steadySamples.isNotEmpty()) {
+                    SpeedMeasurementStats.computeTrimmedSteadyAverageMbps(steadySamples)
+                } else {
+                    serverReportedMbps.get() ?: ((effectiveSent * 8.0) / ((elapsedMs / 1000.0) * 1_000_000.0))
+                }
+                val loadedRtt = synchronized(loadedRttSamples) {
+                    if (loadedRttSamples.isNotEmpty()) SpeedMeasurementStats.computeMedian(loadedRttSamples) else null
+                }
+                val frac = (elapsedMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
+                onTick(smoothed, avgMbps, loadedRtt, frac)
                 prevEffectiveBytes = effectiveSent
-                lastTickMs = now
+                lastTickNs = nowNs
             }
         }
 
@@ -381,13 +530,24 @@ class MlabNdt7SpeedEngine {
         ws.close(1000, "Done")
         activeSocket.compareAndSet(ws, null)
 
-        val elapsedSec = ((System.currentTimeMillis() - startMs).coerceAtLeast(500L)) / 1000.0
-        val finalUl = serverReportedMbps.get()
-            ?: ((finalEffective * 8.0) / (elapsedSec * 1_000_000.0))
+        val finalUl = if (steadySamples.isNotEmpty()) {
+            SpeedMeasurementStats.computeTrimmedSteadyAverageMbps(steadySamples)
+        } else {
+            val elapsedSec = ((System.nanoTime() - startNs) / 1_000_000_000.0).coerceAtLeast(0.5)
+            serverReportedMbps.get() ?: ((finalEffective * 8.0) / (elapsedSec * 1_000_000.0))
+        }
         if (finalUl <= 0.0 && finalEffective <= 0L) {
             throw SpeedTestException("M-Lab upload transfer failed")
         }
-        finalUl
+        val finalLoadedRtt = synchronized(loadedRttSamples) {
+            if (loadedRttSamples.isNotEmpty()) SpeedMeasurementStats.computeMedian(loadedRttSamples) else null
+        }
+
+        Ndt7UploadResult(
+            finalMbps = finalUl,
+            loadedRttMs = finalLoadedRtt,
+            isLowConfidence = SpeedMeasurementStats.detectLowConfidence(steadySamples)
+        )
     }
 
     companion object {

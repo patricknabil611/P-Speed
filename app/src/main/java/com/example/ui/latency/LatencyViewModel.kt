@@ -104,8 +104,8 @@ class LatencyViewModel(
     )
 
     init {
-        viewModelScope.launch {
-            platformRepository.ensureSeeded()
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { platformRepository.ensureSeeded() }
             hasLoadedOnce.value = true
         }
     }
